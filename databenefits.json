@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sample-2026-01",
+    "title": "예시 청년 지원금 공고",
+    "category": "청년",
+    "summary": "간단한 요약 설명이 들어갑니다.",
+    "apply_url": "https://www.gov.kr",
+    "end_date": "2026-12-31",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  }
+]
