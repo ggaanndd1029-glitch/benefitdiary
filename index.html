@@ -137,7 +137,7 @@
       <div class="flex items-center gap-1.5 sm:gap-3">
         <div id="sync-status" class="flex items-center gap-1 text-[10px] sm:text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 sm:px-2.5 py-1 rounded-full">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="sync-status-text" class="tabular-nums truncate max-w-[115px] sm:max-w-none">업데이트 확인 중</span>
+          <span id="sync-status-text" class="tabular-nums truncate max-w-[145px] sm:max-w-none">데이터 기준 확인 중</span>
         </div>
         <button id="btn-open-bookmarks" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors shrink-0">
           <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -287,7 +287,7 @@
         <p class="text-xs text-slate-500 py-4">추천 배너를 불러오는 중입니다.</p>
       </div>
       <p id="coupang-disclosure" class="mt-2.5 text-[11px] text-slate-500 leading-relaxed px-1">
-        이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        이 페이지는 쿠팡 파트너스 활동의 일환으로, 이용자의 구매 시 일정액의 수수료를 제공받습니다. 상품 정보·재고·가격은 시점에 따라 달라질 수 있습니다.
       </p>
     </aside>
   </main>
@@ -298,7 +298,7 @@
       <div>
         <div class="font-extrabold text-slate-900 text-sm">혜택다이어리 (BENEFIT DIARY)</div>
         <p class="text-xs text-slate-500 mt-1">
-          본 서비스는 대한민국 공식 기관의 공개 정보를 바탕으로 작성되며, 최종 신청 자격과 예산 소진 여부는 반드시 해당 공식 누리집에서 확인하시기 바랍니다.
+          혜택다이어리(BENEFIT DIARY)는 정부·공공기관의 공식 사이트가 아니며, 공개 자료를 요약한 참고용 리포트입니다. 최종 지원 자격, 마감, 예산 소진 여부는 반드시 해당 공식 누리집(gov.kr, go.kr 등)에서 확인하세요.
         </p>
         <p class="text-xs text-slate-400 mt-1">© <span id="footer-year">2026</span> 혜택다이어리 · 문의: benefitdiary.desk@gmail.com</p>
       </div>
@@ -372,7 +372,7 @@
         template: 'carousel',
         width: '680',
         height: '140',
-        disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
+        disclosure: '이 페이지는 쿠팡 파트너스 활동의 일환으로, 이용자의 구매 시 일정액의 수수료를 제공받습니다. 상품 정보·재고·가격은 시점에 따라 달라질 수 있습니다.'
       };
       var STORAGE_BOOKMARKS = 'benefitdiary_bookmarks_v1';
       var STORAGE_VIEWS = 'benefitdiary_views_v1';
@@ -389,20 +389,31 @@
         return kst.toISOString().slice(0, 10);
       }
 
-      function getNowDateTimeKST() {
-        var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-        var y = kst.getUTCFullYear();
-        var m = String(kst.getUTCMonth() + 1).padStart(2, '0');
-        var d = String(kst.getUTCDate()).padStart(2, '0');
-        var hh = String(kst.getUTCHours()).padStart(2, '0');
-        var mm = String(kst.getUTCMinutes()).padStart(2, '0');
-        return y + '.' + m + '.' + d + ' ' + hh + ':' + mm + ' KST';
+      function normalizeTimestampLabel(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        var s = raw.trim();
+        var isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/);
+        if (isoMatch) {
+          var base = isoMatch[1] + '.' + isoMatch[2] + '.' + isoMatch[3];
+          if (isoMatch[4] && isoMatch[5]) return base + ' ' + isoMatch[4] + ':' + isoMatch[5] + ' KST';
+          return base;
+        }
+        return s.slice(0, 24);
       }
 
-      function updateSyncTimestamp() {
+      function updateSyncTimestamp(metaTimestamp, isFallbackView) {
         var elStatus = document.getElementById('sync-status-text');
         if (!elStatus) return;
-        elStatus.textContent = getNowDateTimeKST();
+        var formatted = normalizeTimestampLabel(metaTimestamp);
+        if (formatted) {
+          elStatus.textContent = '데이터 기준 ' + formatted;
+          return;
+        }
+        if (isFallbackView) {
+          elStatus.textContent = '기본 기준 ' + getTodayKST();
+          return;
+        }
+        elStatus.textContent = '갱신 시각 미기록';
       }
 
       function parseYMD(ymd) {
@@ -849,7 +860,7 @@
           docs: detail.docs,
           howToApply: detail.howToApply,
           factCheck: String(raw.factCheck || '자동 수집(data/benefits.json)된 공식 공공서비스 데이터입니다. 최신 예산 소진 및 마감 여부는 공식 누리집에서 최종 확인하세요.').trim(),
-          publishedAt: String(raw.updated_at || raw.publishedAt || getTodayKST()).slice(0, 10),
+          publishedAt: String(raw.updated_at || raw.publishedAt || '').slice(0, 10) || getTodayKST(),
           deadline: deadline,
           status: String(raw.status || 'active').toLowerCase(),
           basePopularity: apiPop,
@@ -1107,7 +1118,7 @@
         about: {
           title: '서비스 소개',
           body: [
-            '혜택다이어리(BENEFIT DIARY)는 대한민국 정부 및 공공기관의 공식 지원금·환급·복지 제도를 알기 쉽게 정리하는 정보 서비스입니다.',
+            '혜택다이어리(BENEFIT DIARY)는 대한민국 정부·공공기관의 공식 사이트가 아니며, 공개 자료를 요약한 참고용 리포트입니다.',
             '모든 수록 정보는 공식 기관 도메인(gov.kr, go.kr, or.kr, korea.kr 등)을 통해 검증하며, 한국 표준시(KST) 기준으로 신청 기간이 지난 공고는 기본 목록에서 자동으로 숨김 처리됩니다.'
           ]
         },
@@ -1122,7 +1133,7 @@
           title: '이용약관',
           body: [
             '본 서비스에서 제공하는 정보는 참고용 요약 자료이며 법적 효력을 갖지 않습니다.',
-            '실제 지원 자격, 금액, 접수 기간, 예산 소진 여부는 반드시 연결된 공식 기관 누리집의 최신 공고를 기준으로 확인해 주시기 바랍니다.'
+            '최종 지원 자격, 마감, 예산 소진 여부는 반드시 연결된 공식 기관 누리집(gov.kr, go.kr 등)에서 확인하세요.'
           ]
         },
         contact: {
@@ -1173,12 +1184,26 @@
         fetch('./data/benefits.json?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.json();
+            var headerLastMod = r.headers.get('last-modified') || '';
+            return r.json().then(function (data) { return { data: data, headerLastMod: headerLastMod }; });
           })
-          .then(function (data) {
-            if (!Array.isArray(data)) throw new Error('invalid json');
+          .then(function (payload) {
+            var data = payload.data;
+            var rawItems = [];
+            var metaUpdated = '';
+
+            if (Array.isArray(data)) {
+              rawItems = data;
+            } else if (data && typeof data === 'object') {
+              metaUpdated = String(data.updated_at || (data.meta && data.meta.updated_at) || '').trim();
+              if (Array.isArray(data.items)) rawItems = data.items;
+            } else {
+              throw new Error('invalid json');
+            }
+
             var merged = [];
             var seenIds = {};
+            var maxItemDate = '';
 
             function pushById(item) {
               var key = String(item.id || '').trim();
@@ -1187,21 +1212,25 @@
               merged.push(item);
             }
 
-            data.forEach(function (raw, idx) {
+            rawItems.forEach(function (raw, idx) {
+              if (!raw || typeof raw !== 'object') return;
+              var itemDate = String(raw.updated_at || raw.publishedAt || '').trim();
+              if (itemDate && itemDate.localeCompare(maxItemDate) > 0) maxItemDate = itemDate;
               var norm = normalizeExternalItem(raw, idx);
               if (norm.title) pushById(norm);
             });
             SEED_BENEFITS.forEach(pushById);
 
             state.items = merged;
-            updateSyncTimestamp();
+            var effectiveTimestamp = metaUpdated || maxItemDate || '';
+            updateSyncTimestamp(effectiveTimestamp, false);
             renderTabs();
             renderGrid();
           })
           .catch(function (err) {
             console.warn('benefits.json 로드 폴백:', err);
             state.items = SEED_BENEFITS.slice();
-            updateSyncTimestamp();
+            updateSyncTimestamp('', true);
             renderTabs();
             renderGrid();
           });
@@ -1284,10 +1313,12 @@
           cpContainer.appendChild(stage);
           fitMobileBanner();
 
-          if (typeof ResizeObserver === 'function') {
+          if (typeof ResizeObserver === 'function' && !cpContainer.__roAttached) {
+            cpContainer.__roAttached = true;
             var ro = new ResizeObserver(fitMobileBanner);
             ro.observe(cpContainer);
-          } else {
+          } else if (!window.__cpResizeAttached) {
+            window.__cpResizeAttached = true;
             window.addEventListener('resize', fitMobileBanner, { passive: true });
           }
         }
