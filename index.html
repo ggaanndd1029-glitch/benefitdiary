@@ -168,7 +168,7 @@
       </div>
     </section>
 
-    <!-- 상단 반응형 광고 슬롯 (Zero-CLS) -->
+    <!-- 상단 반응형 광고 슬롯 (AdSense 예약) -->
     <aside id="ad-slot-top" class="mb-6 min-h-[90px] w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center px-4 py-3 text-center" aria-label="스폰서 광고 영역">
       <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase mb-1">SPONSORED · ADVERTISEMENT</span>
       <p class="text-xs text-slate-500">Google AdSense 승인 후 이 영역에 자동 반응형 광고가 표시됩니다.</p>
@@ -184,8 +184,22 @@
       </div>
     </section>
 
-    <!-- 하단 반응형 광고 슬롯 (Zero-CLS) -->
-    <aside id="ad-slot-bottom" class="mt-8 min-h-[90px] w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center px-4 py-3 text-center" aria-label="스폰서 광고 영역">
+    <!-- 쿠팡 파트너스 다이나믹 배너 영역 (대가성 문구 포함) -->
+    <aside id="coupang-partners-slot" class="mt-8 w-full rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 text-center shadow-sm" aria-label="쿠팡 파트너스 추천 상품">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PARTNERS · RECOMMENDATION</span>
+        <span class="text-[11px] font-medium text-slate-500">맞춤 추천 상품</span>
+      </div>
+      <div id="coupang-banner-container" class="min-h-[100px] flex flex-col items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-4 overflow-hidden">
+        <p class="text-xs text-slate-500">쿠팡 파트너스 배너 설정(<code>COUPANG_CONFIG</code>)을 활성화하면 이 영역에 다이나믹 배너가 표시됩니다.</p>
+      </div>
+      <p id="coupang-disclosure" class="mt-2.5 text-[11px] text-slate-500 leading-relaxed">
+        이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      </p>
+    </aside>
+
+    <!-- 하단 반응형 광고 슬롯 (AdSense 예약) -->
+    <aside id="ad-slot-bottom" class="mt-6 min-h-[90px] w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center px-4 py-3 text-center" aria-label="스폰서 광고 영역">
       <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase mb-1">SPONSORED · ADVERTISEMENT</span>
       <p class="text-xs text-slate-500">Google AdSense 반응형 광고 예약 영역</p>
     </aside>
@@ -264,6 +278,15 @@
         clientId: '',
         slotTop: '',
         slotBottom: ''
+      };
+      var COUPANG_CONFIG = {
+        enabled: false, // 발급받은 ID 입력 후 true 로 변경
+        bannerId: '',   // 숫자만 입력 (예: '123456')
+        trackingCode: '', // 예: 'AF1234567'
+        template: 'carousel',
+        width: '680',
+        height: '140',
+        disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.'
       };
       var STORAGE_BOOKMARKS = 'benefitdiary_bookmarks_v1';
       var ALLOWED_DOMAINS = [
@@ -1059,31 +1082,69 @@
       }
 
       function initMonetization() {
-        if (!ADSENSE_CONFIG.enabled || !ADSENSE_CONFIG.clientId) return;
-        var s = document.createElement('script');
-        s.async = true;
-        s.crossOrigin = 'anonymous';
-        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE_CONFIG.clientId);
-        document.head.appendChild(s);
+        // 1) Google AdSense
+        if (ADSENSE_CONFIG.enabled && ADSENSE_CONFIG.clientId) {
+          var s = document.createElement('script');
+          s.async = true;
+          s.crossOrigin = 'anonymous';
+          s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE_CONFIG.clientId);
+          document.head.appendChild(s);
 
-        [
-          { id: 'ad-slot-top', slot: ADSENSE_CONFIG.slotTop },
-          { id: 'ad-slot-bottom', slot: ADSENSE_CONFIG.slotBottom }
-        ].forEach(function (cfg) {
-          var box = document.getElementById(cfg.id);
-          if (!box || !cfg.slot) return;
-          box.textContent = '';
-          box.classList.remove('border-dashed', 'bg-slate-50/70');
-          var ins = document.createElement('ins');
-          ins.className = 'adsbygoogle';
-          ins.style.display = 'block';
-          ins.setAttribute('data-ad-client', ADSENSE_CONFIG.clientId);
-          ins.setAttribute('data-ad-slot', cfg.slot);
-          ins.setAttribute('data-ad-format', 'auto');
-          ins.setAttribute('data-full-width-responsive', 'true');
-          box.appendChild(ins);
-          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-        });
+          [
+            { id: 'ad-slot-top', slot: ADSENSE_CONFIG.slotTop },
+            { id: 'ad-slot-bottom', slot: ADSENSE_CONFIG.slotBottom }
+          ].forEach(function (cfg) {
+            var box = document.getElementById(cfg.id);
+            if (!box || !cfg.slot) return;
+            box.textContent = '';
+            box.classList.remove('border-dashed', 'bg-slate-50/70');
+            var ins = document.createElement('ins');
+            ins.className = 'adsbygoogle';
+            ins.style.display = 'block';
+            ins.setAttribute('data-ad-client', ADSENSE_CONFIG.clientId);
+            ins.setAttribute('data-ad-slot', cfg.slot);
+            ins.setAttribute('data-ad-format', 'auto');
+            ins.setAttribute('data-full-width-responsive', 'true');
+            box.appendChild(ins);
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+          });
+        }
+
+        // 2) Coupang Partners Dynamic Banner (공식 도메인·숫자 ID 검증)
+        var discEl = document.getElementById('coupang-disclosure');
+        if (discEl && COUPANG_CONFIG.disclosure) {
+          discEl.textContent = COUPANG_CONFIG.disclosure;
+        }
+        var cpContainer = document.getElementById('coupang-banner-container');
+        if (COUPANG_CONFIG.enabled && cpContainer && /^\d+$/.test(String(COUPANG_CONFIG.bannerId || '').trim())) {
+          var safeId = Number(COUPANG_CONFIG.bannerId.trim());
+          var safeTracking = String(COUPANG_CONFIG.trackingCode || '').replace(/[^a-zA-Z0-9_-]/g, '');
+          var cpScript = document.createElement('script');
+          cpScript.src = 'https://ads-partners.coupang.com/g.js';
+          cpScript.async = true;
+          cpScript.onload = function () {
+            try {
+              if (window.PartnersCoupang && typeof window.PartnersCoupang.G === 'function') {
+                cpContainer.textContent = '';
+                cpContainer.classList.remove('border-dashed', 'bg-slate-50');
+                new window.PartnersCoupang.G({
+                  id: safeId,
+                  template: COUPANG_CONFIG.template || 'carousel',
+                  trackingCode: safeTracking,
+                  width: COUPANG_CONFIG.width || '680',
+                  height: COUPANG_CONFIG.height || '140',
+                  tsource: ''
+                });
+              }
+            } catch (e) {
+              console.warn('Coupang banner init failed:', e);
+            }
+          };
+          cpScript.onerror = function () {
+            console.warn('Coupang script load failed');
+          };
+          document.head.appendChild(cpScript);
+        }
       }
 
       window.addEventListener('unhandledrejection', function (e) {
