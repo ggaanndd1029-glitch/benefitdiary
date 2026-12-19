@@ -7,6 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>혜택다이어리 (BENEFIT DIARY) — 공식 검증 혜택·지원금 리포트</title>
   <meta name="description" content="대한민국 정부 및 공공기관의 공식 지원금·환급 제도를 팩트체크해 정리하는 혜택다이어리입니다. KST 기준 마감 공고는 자동 숨김 처리됩니다." />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2507199126802661" crossorigin="anonymous"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -169,12 +170,6 @@
       </div>
     </section>
 
-    <!-- 상단 반응형 광고 슬롯 (AdSense 예약) -->
-    <aside id="ad-slot-top" class="mb-6 min-h-[90px] w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center px-4 py-3 text-center" aria-label="스폰서 광고 영역">
-      <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase mb-1">SPONSORED · ADVERTISEMENT</span>
-      <p class="text-xs text-slate-500">Google AdSense 승인 후 이 영역에 자동 반응형 광고가 표시됩니다.</p>
-    </aside>
-
     <!-- 카드 목록 -->
     <section>
       <div id="benefits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
@@ -197,12 +192,6 @@
       <p id="coupang-disclosure" class="mt-2.5 text-[11px] text-slate-500 leading-relaxed px-1">
         이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       </p>
-    </aside>
-
-    <!-- 하단 반응형 광고 슬롯 (AdSense 예약) -->
-    <aside id="ad-slot-bottom" class="mt-6 min-h-[90px] w-full rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 flex flex-col items-center justify-center px-4 py-3 text-center" aria-label="스폰서 광고 영역">
-      <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase mb-1">SPONSORED · ADVERTISEMENT</span>
-      <p class="text-xs text-slate-500">Google AdSense 반응형 광고 예약 영역</p>
     </aside>
   </main>
 
@@ -275,10 +264,9 @@
 
       var CONTACT_EMAIL = 'benefitdiary.desk@gmail.com';
       var ADSENSE_CONFIG = {
-        enabled: false,
-        clientId: '',
-        slotTop: '',
-        slotBottom: ''
+        enabled: true,
+        autoAds: true,
+        clientId: 'ca-pub-2507199126802661'
       };
       var COUPANG_CONFIG = {
         enabled: true,
@@ -970,7 +958,6 @@
         if (!item) return;
         state.activeDetailId = id;
 
-        // 실제 조회수 누적 (인기순 반영)
         state.views[id] = Number(state.views[id] || 0) + 1;
         SafeStorage.set(STORAGE_VIEWS, state.views);
 
@@ -1124,35 +1111,14 @@
       }
 
       function initMonetization() {
-        // 1) Google AdSense
-        if (ADSENSE_CONFIG.enabled && ADSENSE_CONFIG.clientId) {
-          if (!document.querySelector('script[data-adsense-loaded="1"]')) {
-            var s = document.createElement('script');
-            s.async = true;
-            s.crossOrigin = 'anonymous';
-            s.setAttribute('data-adsense-loaded', '1');
-            s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADSENSE_CONFIG.clientId);
-            document.head.appendChild(s);
-          }
-
-          [
-            { id: 'ad-slot-top', slot: ADSENSE_CONFIG.slotTop },
-            { id: 'ad-slot-bottom', slot: ADSENSE_CONFIG.slotBottom }
-          ].forEach(function (cfg) {
-            var box = document.getElementById(cfg.id);
-            if (!box || !cfg.slot) return;
-            box.textContent = '';
-            box.classList.remove('border-dashed', 'bg-slate-50/70');
-            var ins = document.createElement('ins');
-            ins.className = 'adsbygoogle';
-            ins.style.display = 'block';
-            ins.setAttribute('data-ad-client', ADSENSE_CONFIG.clientId);
-            ins.setAttribute('data-ad-slot', cfg.slot);
-            ins.setAttribute('data-ad-format', 'auto');
-            ins.setAttribute('data-full-width-responsive', 'true');
-            box.appendChild(ins);
-            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-          });
+        // 1) Google AdSense Auto Ads (clientId 형식 검증)
+        if (ADSENSE_CONFIG.enabled && ADSENSE_CONFIG.autoAds && /^ca-pub-\d+$/.test(ADSENSE_CONFIG.clientId)) {
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({
+              google_ad_client: ADSENSE_CONFIG.clientId,
+              enable_page_level_ads: true
+            });
+          } catch (e) {}
         }
 
         // 2) Coupang Partners Dynamic Banner (모바일 반응형 + 보안 강화)
