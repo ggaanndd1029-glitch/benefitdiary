@@ -336,7 +336,6 @@
         }
       };
 
-      // 기본 검증 데이터 16건 (활성 14건 + 종료 아카이브 2건)
       var SEED_BENEFITS = [
         {
           id: 'k-pass',
@@ -630,6 +629,12 @@
         }
       ];
 
+      function isConflictingDetail(title, summary, target) {
+        var t = String(title || '').toLowerCase();
+        var blob = (String(summary || '') + ' ' + String(target || '')).toLowerCase();
+        return t.indexOf('장려금') !== -1 && (blob.indexOf('월세') !== -1 || blob.indexOf('어업') !== -1 || blob.indexOf('선박') !== -1);
+      }
+
       function buildDetailedFallback(raw) {
         var title = String(raw.title || '').trim();
         var agency = String(raw.agency || raw.category || '').trim();
@@ -672,18 +677,29 @@
       }
 
       function normalizeExternalItem(raw, idx) {
+        var rawId = String(raw.id || idx).trim();
         var title = String(raw.title || '').trim();
+        var summary = String(raw.summary || '공식 누리집에서 상세 지원 내용을 확인하세요.').trim();
         var deadline = String(raw.end_date || raw.deadline || '').trim() || '상시';
         var applyUrl = String(raw.apply_url || raw.url || '').trim();
         var agency = String(raw.agency || raw.category || '공식 기관').trim();
-        var detail = buildDetailedFallback(raw);
+
+        var safeRaw = Object.assign({}, raw);
+        if (isConflictingDetail(title, summary, raw.target)) {
+          safeRaw.target = '';
+          safeRaw.excluded = '';
+          safeRaw.docs = '';
+          safeRaw.how_to_apply = '';
+        }
+        var detail = buildDetailedFallback(safeRaw);
+
         return {
-          id: 'json-' + String(raw.id || idx),
+          id: 'json-' + rawId,
           title: title,
           category: String(raw.category || '공공혜택').trim(),
           agency: agency,
-          amount: String(raw.amount || '공식 안내 기준 지원').trim(),
-          summary: String(raw.summary || '공식 누리집에서 상세 지원 내용을 확인하세요.').trim(),
+          amount: isConflictingDetail(title, summary, raw.target) ? '공식 안내 기준 지원' : String(raw.amount || '공식 안내 기준 지원').trim(),
+          summary: summary,
           target: detail.target,
           excluded: detail.excluded,
           docs: detail.docs,
@@ -967,20 +983,20 @@
           .then(function (data) {
             if (!Array.isArray(data)) throw new Error('invalid json');
             var merged = [];
-            var seen = {};
+            var seenIds = {};
 
-            function pushUnique(item) {
-              var key = (item.title || '').replace(/\s+/g, '').toLowerCase() || item.id;
-              if (!key || seen[key]) return;
-              seen[key] = true;
+            function pushById(item) {
+              var key = String(item.id || '').trim();
+              if (!key || seenIds[key]) return;
+              seenIds[key] = true;
               merged.push(item);
             }
 
             data.forEach(function (raw, idx) {
               var norm = normalizeExternalItem(raw, idx);
-              if (norm.title) pushUnique(norm);
+              if (norm.title) pushById(norm);
             });
-            SEED_BENEFITS.forEach(pushUnique);
+            SEED_BENEFITS.forEach(pushById);
 
             state.items = merged;
             updateSyncTimestamp();
