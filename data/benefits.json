@@ -1,1 +1,502 @@
-[]
+[
+  {
+    "id": "105100000001",
+    "title": "근로·자녀장려금",
+    "category": "국세청",
+    "summary": "소득과 재산이 적은 근로소득자에게 근로장려금을, 자녀가 있을 경우 자녀장려금 지급",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=556551&bnefType=all&svcId=105100000001",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "116010000001",
+    "title": "주택금융공사 월세자금보증",
+    "category": "한국주택금융공사",
+    "summary": "일정요건의 월세대출 대상자에게 월세자금보증을 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=754881&bnefType=all&svcId=116010000001",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000001",
+    "title": "친환경 에너지절감장비 보급",
+    "category": "해양수산부",
+    "summary": "연근해 어업인을 대상으로 노후기관, 장비, 설비를 대체 보급",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=64346&bnefType=all&svcId=119200000001",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000007",
+    "title": "해양사고 국선 심판변론인 선정 지원",
+    "category": "해양수산부",
+    "summary": "해양사고를 입은 사회적 약자에게 국선 심판변론인 선정 및 법률자문 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=547098&bnefType=all&svcId=119200000007",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000008",
+    "title": "옵서버 승선경비 지원",
+    "category": "해양수산부",
+    "summary": "옵서버를 승선시킨 원양선사에 승선경비 및 활동 등을 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=504784&bnefType=all&svcId=119200000008",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000010",
+    "title": "합작수산물 관세 감면 추진",
+    "category": "해양수산부",
+    "summary": "적법하게 채포한 수산물을 국내로 수입하는 자에게 관세감면",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=594739&bnefType=all&svcId=119200000010",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000012",
+    "title": "귀어 창업 및 주택구입 지원(융자)",
+    "category": "해양수산부",
+    "summary": "귀어업 지원자에 창업 및 주택구입 자금 지원 (융자 후 이자 차이를 지원)",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999205&bnefType=all&svcId=119200000012",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000016",
+    "title": "원양어업 경영자금 지원",
+    "category": "해양수산부",
+    "summary": "원양어업을 허가받은 자 또는 해외합작 원양어업 신고자를 대상으로 원양어업경영자금 융자 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=510664&bnefType=all&svcId=119200000016",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000022",
+    "title": "원양어선안전관리",
+    "category": "해양수산부",
+    "summary": "원양어선 선사에게 노후 원양어선의 대체 및 건조 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=594801&bnefType=all&svcId=119200000022",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000027",
+    "title": "산지 및 소비지 유통자금 융자 지원",
+    "category": "해양수산부",
+    "summary": "산지위판장 등을 대상으로 어대금 결제자금, 직거래 자금 등에 대한 융자지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=516499&bnefType=all&svcId=119200000027",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000044",
+    "title": "수산경영인회생자금",
+    "category": "해양수산부",
+    "summary": "어려움에 빠진 어업경영체를 대상으로 수산경영회생자금 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=518656&bnefType=all&svcId=119200000044",
+    "end_date": "2026.1.1.~",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000045",
+    "title": "어업경영자금 지원",
+    "category": "해양수산부",
+    "summary": "어업인 및 어업법인을 대상으로 저금리(2.0~3% 또는 변동) 운영자금 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999217&bnefType=all&svcId=119200000045",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000053",
+    "title": "TAC 참여어업인 경영개선자금 지원",
+    "category": "해양수산부",
+    "summary": "TAC 참여 어업인에게 경영개선자금 융자지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=519397&bnefType=all&svcId=119200000053",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000055",
+    "title": "연안선박 현대화 지원",
+    "category": "해양수산부",
+    "summary": "해운법에 따른 내항운송사업자 등에게 연안선박 건조를 위한 대출이자의 2.0~2.5% 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=519891&bnefType=all&svcId=119200000055",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000056",
+    "title": "안전복지형 연근해어선 기반구축",
+    "category": "해양수산부",
+    "summary": "연근해어업의 허가를 받은 어선 중 선령 15년 이상 노후어선의 대체건조를 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=520320&bnefType=all&svcId=119200000056",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000059",
+    "title": "어업활동 지원",
+    "category": "해양수산부",
+    "summary": "사고·질병 등으로 어업활동이 곤란한 어가 대상으로 대체인력 채용비용 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=696042&bnefType=all&svcId=119200000059",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000066",
+    "title": "어업인 역량 강화 교육 지원",
+    "category": "해양수산부",
+    "summary": "어업인 단체교육이 가능한 기관 등을 대상으로 역량강화 교육 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588330&bnefType=all&svcId=119200000066",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000067",
+    "title": "어업인안전조업교육지원",
+    "category": "해양수산부",
+    "summary": "어업인을 대상으로 안전조업 교육 프로그램 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999215&bnefType=all&svcId=119200000067",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000070",
+    "title": "창업어가멘토링지원",
+    "category": "해양수산부",
+    "summary": "어업후계자 및 창업어가에게 1인당 월 60만원 한도로 기술, 경영 교육지도 제공",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999218&bnefType=all&svcId=119200000070",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000073",
+    "title": "어업인및어업인후계자교육지원(수산업경영인교육)",
+    "category": "해양수산부",
+    "summary": "어업인 종사자 등에게 후계어업인력을 육성할 무상 교육 프로그램 제공",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999213&bnefType=all&svcId=119200000073",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000074",
+    "title": "천일염 장기저장시설 설치지원",
+    "category": "해양수산부",
+    "summary": "천일염 생산자 등을 대상으로 천일염장기저장시설 설치 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999220&bnefType=all&svcId=119200000074",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000076",
+    "title": "어촌지도자교육지원",
+    "category": "해양수산부",
+    "summary": "어촌지도자를 대상으로 지도자 양성을 위한 무상교육 프로그램 제공",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999216&bnefType=all&svcId=119200000076",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000077",
+    "title": "천일염포장재지원",
+    "category": "해양수산부",
+    "summary": "천일염 생산자, 협동조합 등을 대상으로 천일염포장재를 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588354&bnefType=all&svcId=119200000077",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000078",
+    "title": "염전 바닥재 개선 지원",
+    "category": "해양수산부",
+    "summary": "천일염 관련 종사자 및 단체 등에게 염전바닥재 개선을 위한 비용 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588355&bnefType=all&svcId=119200000078",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000082",
+    "title": "수산물 물류환경 개선",
+    "category": "해양수산부",
+    "summary": "어업인 및 생산자단체 등에게 지게차, 파렛트, 어상자 등 물류기기 임차·구매비용 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588382&bnefType=all&svcId=119200000082",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000085",
+    "title": "항로표지 전문교육 지원",
+    "category": "해양수산부",
+    "summary": "항로표지 관련 종사자 등에게 전문 교육·훈련 프로그램 제공",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588387&bnefType=all&svcId=119200000085",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000097",
+    "title": "어선어업생산자 단체 자조금 지원",
+    "category": "해양수산부",
+    "summary": "사업실적 평가를 통해 수산자조금 운영단체에 1:1 매칭펀드로 기금 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588415&bnefType=all&svcId=119200000097",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000109",
+    "title": "인증부표 교체비용 지원",
+    "category": "해양수산부",
+    "summary": "기존의 스티로폼 부표를 인증부표로 교체하고자 하는 어업인에게 교체 비용의 일부를 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999221&bnefType=all&svcId=119200000109",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000110",
+    "title": "패각 친환경 처리 지원",
+    "category": "해양수산부",
+    "summary": "양식장에서 나오는 폐패각을 친환경 처리 비용 일부 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999211&bnefType=all&svcId=119200000110",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000111",
+    "title": "수산동물질병 예방백신 공급 지원",
+    "category": "해양수산부",
+    "summary": "어류양식장 운영자에게 백신공급비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=594736&bnefType=all&svcId=119200000111",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000113",
+    "title": "방역사업비 지원(질병 예찰 및 방역, 교육)",
+    "category": "해양수산부",
+    "summary": "양식어업인 등에게 방역교육, 질병진단 등에 소요되는 경비를 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588554&bnefType=all&svcId=119200000113",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000115",
+    "title": "수산생물 방역장비 지원",
+    "category": "해양수산부",
+    "summary": "신종질병 및 해외전염병 진단 업무 수행에 필요한 장비 도입비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999208&bnefType=all&svcId=119200000115",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000116",
+    "title": "유해생물 구제(쏙)",
+    "category": "해양수산부",
+    "summary": "쏙 구제에 필요한 직·간접 방법(모래살포, 경운 등)이나 기타 장비구입비, 장비 임대 등 ",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=594735&bnefType=all&svcId=119200000116",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000117",
+    "title": "유해생물 구제(기생충)",
+    "category": "해양수산부",
+    "summary": " 양식업에 큰 피해를 초래하는 기생충 구제에 필요한 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999206&bnefType=all&svcId=119200000117",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000118",
+    "title": "낚시 전문교육 제공",
+    "category": "해양수산부",
+    "summary": "낚시 관련 종사자 등에게 낚시어선, 낚시터 전문교육 프로그램 제공",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588579&bnefType=all&svcId=119200000118",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000120",
+    "title": "자율관리어업 우수 공동체 육성사업비",
+    "category": "해양수산부",
+    "summary": "자율관리어업공동체의 실적 평가에 따라 육성사업비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588590&bnefType=all&svcId=119200000120",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000126",
+    "title": "양식장 친환경에너지 보급",
+    "category": "해양수산부",
+    "summary": "어업인 및 수산관련 생산자단체에 에너지절감시설(히트펌프)을 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589372&bnefType=all&svcId=119200000126",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000128",
+    "title": "국내 물류센터 이용 지원",
+    "category": "해양수산부",
+    "summary": "수산물 수출 관련 개인 또는 단체에게 국내 공동물류센터 이용 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588938&bnefType=all&svcId=119200000128",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000129",
+    "title": "해외 공동물류센터 이용 지원",
+    "category": "해양수산부",
+    "summary": "수산물수출 관련 개인 또는 단체에게 냉동창고, 운송료 등의 일부 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588940&bnefType=all&svcId=119200000129",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000130",
+    "title": "리스크안전망 구축",
+    "category": "해양수산부",
+    "summary": "수산물 수출 관련 개인 또는 단체에게 환변동 등 리스크에 대한 소요 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=999222&bnefType=all&svcId=119200000130",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000133",
+    "title": "수산식품 선도조직 육성",
+    "category": "해양수산부",
+    "summary": "수산식품 품목별 선도조직 구성 및 운영 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588962&bnefType=all&svcId=119200000133",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000135",
+    "title": "수산식품 유망상품화",
+    "category": "해양수산부",
+    "summary": "수산물 수출 관련 개인 또는 단체에게 유망상품 개발 및 마케팅 등에 필요한 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588980&bnefType=all&svcId=119200000135",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000136",
+    "title": "수산식품 기업 바우처",
+    "category": "해양수산부",
+    "summary": "글로벌 수산식품 수출 기업 육성 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588991&bnefType=all&svcId=119200000136",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000137",
+    "title": "수산식품 국제인증 지원",
+    "category": "해양수산부",
+    "summary": "수산물수출 관련 개인 또는 단체에게 할랄, 코셔 등 국제인증 취득에 소요되는 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=588997&bnefType=all&svcId=119200000137",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000138",
+    "title": "수산식품 무역지원센터",
+    "category": "해양수산부",
+    "summary": "수산식품 해외 현지 진출 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589001&bnefType=all&svcId=119200000138",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000139",
+    "title": "국제수산식품박람회",
+    "category": "해양수산부",
+    "summary": "수산물수출 관련 개인 또는 단체에게 박람회 참가 및 한국관 운영 등에 필요한 경비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589002&bnefType=all&svcId=119200000139",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000143",
+    "title": "수산식품 가공설비 지원",
+    "category": "해양수산부",
+    "summary": "수산식품 가공 개인 또는 단체에게 품질관리 및 생산성 제고를 위한 설비 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589014&bnefType=all&svcId=119200000143",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000153",
+    "title": "원양어선원 해외묘지 관리 및 국내이장 지원",
+    "category": "해양수산부",
+    "summary": "원양종사자의 유족들을 위해 해외선원묘지의 개보수 및 국내이장 등을 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589301&bnefType=all&svcId=119200000153",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000154",
+    "title": "러시아감독관 승선선박 경비 지원",
+    "category": "해양수산부",
+    "summary": "오징어채낚기 등의 어선에 러시아감독관 승선에 따른 경비 일부 지원",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=589304&bnefType=all&svcId=119200000154",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  },
+  {
+    "id": "119200000157",
+    "title": "수산장비 임대",
+    "category": "해양수산부",
+    "summary": "사용횟수가 적은 고가의 수산장비를 국가가 구입하여 어업인에게 임대",
+    "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=682364&bnefType=all&svcId=119200000157",
+    "end_date": "",
+    "status": "active",
+    "updated_at": "2026-12-19"
+  }
+]
