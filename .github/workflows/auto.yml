@@ -1,0 +1,85 @@
+name: Full Auto Benefits Sync
+
+on:
+  schedule:
+    - cron: "0 22 * * *" # 매일 07:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Sync & archive benefits
+        run: |
+          python - <<'EOF'
+          import json, os, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          kst = timezone(timedelta(hours=9))
+          today = datetime.now(kst).strftime("%Y-%m-%d")
+          path = "data/benefits.json"
+          os.makedirs("data", exist_ok=True)
+
+          items = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+          by_id = {x["id"]: x for x in items if "id" in x}
+
+          key = os.environ.get("DATA_GO_KR_KEY", "").strip()
+          if key:
+              qs = urllib.parse.urlencode({
+                  "serviceKey": key,
+                  "page": 1,
+                  "perPage": 50,
+                  "returnType": "JSON",
+              })
+              url = f"https://api.odcloud.kr/api/gov24/v3/serviceList?{qs}"
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as r:
+                      payload = json.loads(r.read().decode("utf-8"))
+                  for row in payload.get("data", []):
+                      sid = str(row.get("서비스ID") or "").strip()
+                      if not sid:
+                          continue
+                      end_raw = str(row.get("신청기한") or "")
+                      end_date = end_raw[:10] if len(end_raw) >= 10 and end_raw[:4].isdigit() else ""
+                      entry = by_id.get(sid, {"id": sid})
+                      entry.update({
+                          "title": row.get("서비스명", ""),
+                          "category": row.get("소관기관명", "공공혜택"),
+                          "summary": row.get("서비스목적요약", ""),
+                          "apply_url": row.get("상세조회URL", "https://www.gov.kr"),
+                          "end_date": end_date,
+                          "status": "archived" if (end_date and end_date < today) else "active",
+                          "updated_at": today,
+                      })
+                      by_id[sid] = entry
+              except Exception as e:
+                  print("Fetch skipped:", e)
+
+          for entry in by_id.values():
+              end_date = entry.get("end_date") or ""
+              if end_date and end_date < today:
+                  entry["status"] = "archived"
+              entry.setdefault("status", "active")
+
+          out = sorted(by_id.values(), key=lambda x: x.get("updated_at", ""), reverse=True)
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+          EOF
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/benefits.json
+            git commit -m "chore: auto sync $(date -u +'%Y-%m-%d')"
+            git push
+          fi
