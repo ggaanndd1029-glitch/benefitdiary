@@ -43,7 +43,7 @@
   <!-- 헤더 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+      <a id="logo-home" href="#top" class="flex items-center gap-2.5 group shrink-0" title="홈으로 이동">
         <div class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 flex items-center justify-center shadow-sm overflow-hidden group-hover:border-amber-400 transition-colors">
           <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="혜택다이어리 로고">
             <path d="M8 14C13 13 19 14.5 24 18C29 14.5 35 13 40 14V35C35 34 29 35.5 24 39C19 35.5 13 34 8 35V14Z" stroke="#9A7B4F" stroke-width="2.4" stroke-linejoin="round"/>
@@ -629,10 +629,16 @@
         }
       ];
 
-      function isConflictingDetail(title, summary, target) {
+      function isConflictingDetail(title, summary, amount, target) {
         var t = String(title || '').toLowerCase();
-        var blob = (String(summary || '') + ' ' + String(target || '')).toLowerCase();
-        return t.indexOf('장려금') !== -1 && (blob.indexOf('월세') !== -1 || blob.indexOf('어업') !== -1 || blob.indexOf('선박') !== -1);
+        var s = String(summary || '').toLowerCase();
+        var a = String(amount || '').toLowerCase();
+        var tg = String(target || '').toLowerCase();
+        var otherDomain = (s.indexOf('월세') !== -1 || s.indexOf('어업') !== -1 || s.indexOf('선박') !== -1 || s.indexOf('관세') !== -1 || s.indexOf('심판') !== -1 || s.indexOf('원양') !== -1);
+        if (otherDomain && (t.indexOf('장려금') !== -1 || a.indexOf('부부합산 총 급여액') !== -1 || tg.indexOf('근로장려금') !== -1)) {
+          return true;
+        }
+        return false;
       }
 
       function buildDetailedFallback(raw) {
@@ -646,7 +652,7 @@
         var docs = '본인인증 수단(공동·금융인증서 또는 간편인증), 신분증, 신청서';
         var howToApply = '1) 아래 "공식 누리집에서 신청하기" 클릭\n2) 상세 페이지에서 자격 요건·접수 기간 확인\n3) 온라인 신청 또는 관할 기관 방문·우편 접수\n4) 심사 결과 확인 및 지원금/혜택 수령';
 
-        if (text.indexOf('장려금') !== -1 || text.indexOf('국세청') !== -1 || text.indexOf('환급') !== -1) {
+        if (text.indexOf('장려금') !== -1 || text.indexOf('환급') !== -1) {
           target = '소득·재산 요건을 충족하는 근로자·사업자(전문직 제외)·종교인 가구 등';
           excluded = '대한민국 국적 미보유자(일부 예외), 전문직 사업자, 고소득·고자산 기준 초과자';
           docs = '신청 안내문 개별인증번호(또는 본인인증), 본인 명의 환급 계좌번호, 소득·재산 증빙';
@@ -656,7 +662,7 @@
           excluded = '주택 소유자, 공공임대주택 중복 지원자, 연체·보증 한도 초과자';
           docs = '확정일자부 임대차계약서, 월세/보증금 이체 확인증, 주민등록등본, 가족관계증명서, 소득증빙';
           howToApply = '1) 취급 은행 앱·한국주택금융공사 또는 정부24 접속\n2) 지원 대상 자가진단 및 한도 조회\n3) 계약·소득 서류 비대면 제출 후 심사';
-        } else if (text.indexOf('어업') !== -1 || text.indexOf('수산') !== -1 || text.indexOf('해양') !== -1) {
+        } else if (text.indexOf('어업') !== -1 || text.indexOf('수산') !== -1 || text.indexOf('해양') !== -1 || text.indexOf('선박') !== -1 || text.indexOf('원양') !== -1) {
           target = '어업경영체 등록 어업인, 연근해 어선 소유자·어업 법인 등';
           excluded = '어업허가 취소·정지 처분 중인 자, 세금 체납자, 동일 장비 중복 보조 수혜자';
           docs = '어업경영체 등록확인서, 어선검사증서/어업허가증, 사업계획서, 견적서, 통장사본, 완납증명서';
@@ -666,6 +672,11 @@
           excluded = '국세·지방세 체납자, 휴·폐업 사업장, 유흥·사행성 등 지원 제외 업종';
           docs = '사업자등록증명원, 부가가치세 과세표준증명원, 국세·지방세 완납증명서, 매출 증빙';
           howToApply = '1) 소상공인정책자금 또는 정부24 누리집에서 접수 일정 확인\n2) 본인인증 후 온라인 신청서 작성\n3) 서류 제출 및 약정 체결';
+        } else if (text.indexOf('국선') !== -1 || text.indexOf('심판') !== -1 || text.indexOf('법률') !== -1) {
+          target = '기초생활수급자·차상위계층·장애인·한부모가족 등 경제적·사회적 약자';
+          excluded = '소득·재산 기준 초과로 자체 대리인 선임이 가능한 자, 동일 사건 중복 지원자';
+          docs = '선정 신청서, 수급자증명서/소득증빙서류, 사건 소명자료, 신분증';
+          howToApply = '1) 담당 기관 누리집에서 지원 요건 확인\n2) 선정 신청서 및 증빙 서류 준비\n3) 온라인·우편 또는 민원실 제출 후 대리인 배정';
         }
 
         return {
@@ -683,9 +694,13 @@
         var deadline = String(raw.end_date || raw.deadline || '').trim() || '상시';
         var applyUrl = String(raw.apply_url || raw.url || '').trim();
         var agency = String(raw.agency || raw.category || '공식 기관').trim();
+        var amount = String(raw.amount || '공식 안내 기준 지원').trim();
 
         var safeRaw = Object.assign({}, raw);
-        if (isConflictingDetail(title, summary, raw.target)) {
+        if (isConflictingDetail(title, summary, amount, raw.target)) {
+          title = summary.slice(0, 28) + (summary.length > 28 ? '…' : '');
+          amount = '공식 안내 기준 지원';
+          safeRaw.title = title;
           safeRaw.target = '';
           safeRaw.excluded = '';
           safeRaw.docs = '';
@@ -698,7 +713,7 @@
           title: title,
           category: String(raw.category || '공공혜택').trim(),
           agency: agency,
-          amount: isConflictingDetail(title, summary, raw.target) ? '공식 안내 기준 지원' : String(raw.amount || '공식 안내 기준 지원').trim(),
+          amount: amount,
           summary: summary,
           target: detail.target,
           excluded: detail.excluded,
@@ -768,14 +783,16 @@
         var wrap = document.getElementById('category-tabs');
         if (!wrap) return;
         wrap.textContent = '';
+        var frag = document.createDocumentFragment();
         cats.forEach(function (cat) {
           var active = state.category === cat;
           var btn = el('button', 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ' +
             (active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'), cat);
           btn.type = 'button';
           btn.onclick = function () { state.category = cat; renderTabs(); renderGrid(); };
-          wrap.appendChild(btn);
+          frag.appendChild(btn);
         });
+        wrap.appendChild(frag);
       }
 
       function getFiltered() {
@@ -818,7 +835,9 @@
         var empty = document.getElementById('empty-state');
         grid.textContent = '';
         empty.classList.toggle('hidden', list.length > 0);
+        if (list.length === 0) return;
 
+        var frag = document.createDocumentFragment();
         list.forEach(function (item) {
           var st = getItemStatus(item);
           var bookmarked = state.bookmarks.indexOf(item.id) !== -1;
@@ -834,13 +853,14 @@
 
           var bm = el('button', 'text-sm px-1.5 py-0.5 rounded-lg hover:bg-slate-100 ' + (bookmarked ? 'text-blue-600' : 'text-slate-300'), bookmarked ? '★' : '☆');
           bm.type = 'button';
+          bm.setAttribute('aria-label', bookmarked ? '저장 해제' : '저장하기');
           bm.onclick = function (e) { e.stopPropagation(); toggleBookmark(item.id); };
 
           badges.appendChild(left);
           badges.appendChild(bm);
           top.appendChild(badges);
           top.appendChild(el('h3', 'font-bold text-slate-900 text-base leading-snug mb-1.5', item.title));
-          top.appendChild(el('p', 'text-xs font-medium text-blue-700 mb-2', item.amount));
+          top.appendChild(el('p', 'text-xs font-medium text-blue-700 mb-2 line-clamp-2', item.amount));
           top.appendChild(el('p', 'text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2', item.summary));
 
           var bottom = el('div', 'mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500');
@@ -849,8 +869,9 @@
 
           card.appendChild(top);
           card.appendChild(bottom);
-          grid.appendChild(card);
+          frag.appendChild(card);
         });
+        grid.appendChild(frag);
       }
 
       function toggleBookmark(id) {
@@ -974,6 +995,31 @@
         document.getElementById('policy-modal').classList.remove('hidden');
       }
 
+      function resetToHome(scrollTop) {
+        state.category = '전체';
+        state.search = '';
+        state.sort = 'latest';
+        state.estAge = 'all';
+        state.estStatus = 'all';
+
+        var searchInput = document.getElementById('search-input');
+        var clearBtn = document.getElementById('btn-clear-search');
+        if (searchInput) searchInput.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        document.getElementById('sort-select').value = 'latest';
+        document.getElementById('est-age').value = 'all';
+        document.getElementById('est-status').value = 'all';
+        document.getElementById('est-result-bar').classList.add('hidden');
+
+        document.getElementById('detail-modal').classList.add('hidden');
+        document.getElementById('bookmark-modal').classList.add('hidden');
+        document.getElementById('policy-modal').classList.add('hidden');
+
+        renderTabs();
+        renderGrid();
+        if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       function loadMergedBenefits() {
         fetch('./data/benefits.json?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) {
@@ -1047,12 +1093,24 @@
       document.getElementById('today-kst-label').textContent = state.todayKST + ' KST';
       document.getElementById('footer-year').textContent = state.todayKST.slice(0, 4);
 
+      var logoHome = document.getElementById('logo-home');
+      if (logoHome) {
+        logoHome.addEventListener('click', function (e) {
+          e.preventDefault();
+          resetToHome(true);
+        });
+      }
+
       var searchInput = document.getElementById('search-input');
       var clearBtn = document.getElementById('btn-clear-search');
+      var searchTimer = null;
       searchInput.oninput = function () {
         clearBtn.classList.toggle('hidden', !searchInput.value);
-        state.search = searchInput.value;
-        renderGrid();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+          state.search = searchInput.value;
+          renderGrid();
+        }, 150);
       };
       clearBtn.onclick = function () {
         searchInput.value = '';
@@ -1079,14 +1137,7 @@
         document.getElementById('est-result-bar').classList.add('hidden');
         renderGrid();
       };
-      document.getElementById('btn-empty-reset').onclick = function () {
-        state.category = '전체'; state.search = ''; state.estAge = 'all'; state.estStatus = 'all';
-        searchInput.value = ''; clearBtn.classList.add('hidden');
-        document.getElementById('est-age').value = 'all';
-        document.getElementById('est-status').value = 'all';
-        document.getElementById('est-result-bar').classList.add('hidden');
-        renderTabs(); renderGrid();
-      };
+      document.getElementById('btn-empty-reset').onclick = function () { resetToHome(false); };
 
       document.getElementById('detail-close').onclick = function () { document.getElementById('detail-modal').classList.add('hidden'); };
       document.getElementById('detail-modal').onclick = function (e) { if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.add('hidden'); };
