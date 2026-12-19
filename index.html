@@ -190,7 +190,7 @@
         <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PARTNERS · RECOMMENDATION</span>
         <span class="text-[11px] font-medium text-slate-500">맞춤 추천 상품</span>
       </div>
-      <div id="coupang-banner-container" class="min-h-[140px] flex flex-col items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-3 overflow-x-auto">
+      <div id="coupang-banner-container" class="min-h-[140px] flex flex-col items-center justify-center rounded-xl bg-slate-50 border border-dashed border-slate-200 px-3 py-3 overflow-hidden">
         <p class="text-xs text-slate-500">추천 배너를 불러오는 중입니다.</p>
       </div>
       <p id="coupang-disclosure" class="mt-2.5 text-[11px] text-slate-500 leading-relaxed">
@@ -1113,7 +1113,7 @@
           });
         }
 
-        // 2) Coupang Partners Dynamic Banner (iframe 방식 고정)
+        // 2) Coupang Partners Dynamic Banner (모바일 반응형 + 보안 강화)
         var discEl = document.getElementById('coupang-disclosure');
         if (discEl && COUPANG_CONFIG.disclosure) {
           discEl.textContent = COUPANG_CONFIG.disclosure;
@@ -1128,24 +1128,34 @@
           var safeId = encodeURIComponent(String(COUPANG_CONFIG.bannerId).trim());
           var safeTracking = encodeURIComponent(String(COUPANG_CONFIG.trackingCode || '').replace(/[^a-zA-Z0-9_-]/g, ''));
           var safeTemplate = encodeURIComponent(String(COUPANG_CONFIG.template || 'carousel').replace(/[^a-zA-Z0-9_-]/g, ''));
-          var safeWidth = String(COUPANG_CONFIG.width || '680').replace(/[^\d]/g, '') || '680';
-          var safeHeight = String(COUPANG_CONFIG.height || '140').replace(/[^\d]/g, '') || '140';
+          var baseWidth = Number(String(COUPANG_CONFIG.width || '680').replace(/[^\d]/g, '')) || 680;
+          var baseHeight = Number(String(COUPANG_CONFIG.height || '140').replace(/[^\d]/g, '')) || 140;
 
           cpContainer.setAttribute('data-coupang-mounted', '1');
           cpContainer.textContent = '';
           cpContainer.classList.remove('border-dashed', 'bg-slate-50');
+          cpContainer.classList.add('overflow-hidden', 'relative', 'w-full');
+
+          var stage = document.createElement('div');
+          stage.style.width = '100%';
+          stage.style.display = 'flex';
+          stage.style.justifyContent = 'center';
+          stage.style.alignItems = 'flex-start';
+          stage.style.overflow = 'hidden';
 
           var frame = document.createElement('iframe');
           frame.title = '쿠팡 파트너스 추천 배너';
-          frame.loading = 'lazy';
-          frame.referrerPolicy = 'unsafe-url';
-          frame.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms';
-          frame.style.width = '100%';
-          frame.style.maxWidth = safeWidth + 'px';
-          frame.style.height = safeHeight + 'px';
+          frame.loading = 'eager';
+          frame.referrerPolicy = 'strict-origin-when-cross-origin';
+          frame.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
+          frame.width = String(baseWidth);
+          frame.height = String(baseHeight);
+          frame.style.width = baseWidth + 'px';
+          frame.style.height = baseHeight + 'px';
           frame.style.border = '0';
           frame.style.display = 'block';
-          frame.style.margin = '0 auto';
+          frame.style.flexShrink = '0';
+          frame.style.transformOrigin = 'top center';
           frame.src =
             'https://ads-partners.coupang.com/widgets.html?id=' +
             safeId +
@@ -1154,11 +1164,28 @@
             '&trackingCode=' +
             safeTracking +
             '&subId=&width=' +
-            safeWidth +
+            baseWidth +
             '&height=' +
-            safeHeight +
+            baseHeight +
             '&tsource=';
-          cpContainer.appendChild(frame);
+
+          function fitMobileBanner() {
+            var avail = cpContainer.clientWidth || window.innerWidth || baseWidth;
+            var scale = Math.min(1, avail / baseWidth);
+            frame.style.transform = scale < 1 ? 'scale(' + scale.toFixed(4) + ')' : 'none';
+            stage.style.height = Math.ceil(baseHeight * scale) + 'px';
+          }
+
+          stage.appendChild(frame);
+          cpContainer.appendChild(stage);
+          fitMobileBanner();
+
+          if (typeof ResizeObserver === 'function') {
+            var ro = new ResizeObserver(fitMobileBanner);
+            ro.observe(cpContainer);
+          } else {
+            window.addEventListener('resize', fitMobileBanner, { passive: true });
+          }
         }
       }
 
