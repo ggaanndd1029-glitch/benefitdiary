@@ -7,10 +7,15 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>혜택다이어리 (BENEFIT DIARY) — 공식 검증 혜택·지원금 리포트</title>
   <meta name="description" content="대한민국 정부 및 공공기관의 공식 지원금·환급 제도를 팩트체크해 정리하는 혜택다이어리입니다. KST 기준 마감 공고는 자동 숨김 처리됩니다." />
+  <meta name="keywords" content="혜택다이어리, 정부지원금, 환급조회, K-패스, 근로장려금, 청년월세, 청년도약계좌, 소상공인정책자금, 바우처" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="bingbot" content="index, follow" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://benefitdiary.site/" />
 
-  <!-- Open Graph / Twitter -->
+  <!-- Open Graph / SNS / 다중 플랫폼 미리보기 -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="혜택다이어리 (BENEFIT DIARY)" />
@@ -30,7 +35,12 @@
       "alternateName": "BENEFIT DIARY",
       "url": "https://benefitdiary.site/",
       "inLanguage": "ko-KR",
-      "description": "대한민국 공공 지원금·환급 제도를 공식 출처 기준으로 정리하는 디렉터리"
+      "description": "대한민국 공공 지원금·환급 제도를 공식 출처 기준으로 정리하는 디렉터리",
+      "publisher": {
+        "@type": "Organization",
+        "name": "혜택다이어리",
+        "email": "benefitdiary.desk@gmail.com"
+      }
     }
   </script>
   <script type="application/ld+json">
@@ -398,13 +408,22 @@
           if (isoMatch[4] && isoMatch[5]) return base + ' ' + isoMatch[4] + ':' + isoMatch[5] + ' KST';
           return base;
         }
+        var parsedMs = Date.parse(s);
+        if (!isNaN(parsedMs)) {
+          var kst = new Date(parsedMs + 9 * 60 * 60 * 1000);
+          return kst.getUTCFullYear() + '.' +
+            String(kst.getUTCMonth() + 1).padStart(2, '0') + '.' +
+            String(kst.getUTCDate()).padStart(2, '0') + ' ' +
+            String(kst.getUTCHours()).padStart(2, '0') + ':' +
+            String(kst.getUTCMinutes()).padStart(2, '0') + ' KST';
+        }
         return s.slice(0, 24);
       }
 
-      function updateSyncTimestamp(metaTimestamp, isFallbackView) {
+      function updateSyncTimestamp(metaTimestamp, headerLastMod, isFallbackView) {
         var elStatus = document.getElementById('sync-status-text');
         if (!elStatus) return;
-        var formatted = normalizeTimestampLabel(metaTimestamp);
+        var formatted = normalizeTimestampLabel(metaTimestamp) || normalizeTimestampLabel(headerLastMod);
         if (formatted) {
           elStatus.textContent = '데이터 기준 ' + formatted;
           return;
@@ -884,6 +903,13 @@
         activeDetailId: null
       };
 
+      function syncBodyScrollLock() {
+        var anyOpen = !document.getElementById('detail-modal').classList.contains('hidden') ||
+          !document.getElementById('bookmark-modal').classList.contains('hidden') ||
+          !document.getElementById('policy-modal').classList.contains('hidden');
+        document.body.classList.toggle('overflow-hidden', anyOpen);
+      }
+
       function getPopularityScore(item) {
         var base = Number(item.basePopularity || 0);
         var localViews = Number(state.views[item.id] || 0);
@@ -1054,7 +1080,7 @@
           var item = state.items.find(function (x) { return x.id === id; });
           if (!item) return;
           var row = el('div', 'p-3.5 rounded-2xl border border-slate-200 hover:border-blue-300 cursor-pointer');
-          row.onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); openDetail(item.id); };
+          row.onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); syncBodyScrollLock(); openDetail(item.id); };
           row.appendChild(el('div', 'text-sm font-bold text-slate-900 mb-1', item.title));
           row.appendChild(el('div', 'text-xs text-blue-700 font-medium', item.amount));
           list.appendChild(row);
@@ -1112,6 +1138,7 @@
         bmBtn.onclick = function () { toggleBookmark(id); };
 
         document.getElementById('detail-modal').classList.remove('hidden');
+        syncBodyScrollLock();
       }
 
       var POLICIES = {
@@ -1153,6 +1180,7 @@
         body.textContent = '';
         data.body.forEach(function (txt) { body.appendChild(el('p', '', txt)); });
         document.getElementById('policy-modal').classList.remove('hidden');
+        syncBodyScrollLock();
       }
 
       function resetToHome(scrollTop) {
@@ -1174,6 +1202,7 @@
         document.getElementById('detail-modal').classList.add('hidden');
         document.getElementById('bookmark-modal').classList.add('hidden');
         document.getElementById('policy-modal').classList.add('hidden');
+        syncBodyScrollLock();
 
         renderTabs();
         renderGrid();
@@ -1223,14 +1252,14 @@
 
             state.items = merged;
             var effectiveTimestamp = metaUpdated || maxItemDate || '';
-            updateSyncTimestamp(effectiveTimestamp, false);
+            updateSyncTimestamp(effectiveTimestamp, payload.headerLastMod, false);
             renderTabs();
             renderGrid();
           })
           .catch(function (err) {
             console.warn('benefits.json 로드 폴백:', err);
             state.items = SEED_BENEFITS.slice();
-            updateSyncTimestamp('', true);
+            updateSyncTimestamp('', '', true);
             renderTabs();
             renderGrid();
           });
@@ -1379,11 +1408,13 @@
 
       document.getElementById('detail-close').onclick = function () {
         document.getElementById('detail-modal').classList.add('hidden');
+        syncBodyScrollLock();
         if (state.sort === 'popular') renderGrid();
       };
       document.getElementById('detail-modal').onclick = function (e) {
         if (e.target.id === 'detail-modal') {
           document.getElementById('detail-modal').classList.add('hidden');
+          syncBodyScrollLock();
           if (state.sort === 'popular') renderGrid();
         }
       };
@@ -1394,21 +1425,22 @@
         }
       };
 
-      document.getElementById('btn-open-bookmarks').onclick = function () { renderBookmarkList(); document.getElementById('bookmark-modal').classList.remove('hidden'); };
-      document.getElementById('bookmark-close').onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); };
-      document.getElementById('bookmark-modal').onclick = function (e) { if (e.target.id === 'bookmark-modal') document.getElementById('bookmark-modal').classList.add('hidden'); };
+      document.getElementById('btn-open-bookmarks').onclick = function () { renderBookmarkList(); document.getElementById('bookmark-modal').classList.remove('hidden'); syncBodyScrollLock(); };
+      document.getElementById('bookmark-close').onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); syncBodyScrollLock(); };
+      document.getElementById('bookmark-modal').onclick = function (e) { if (e.target.id === 'bookmark-modal') { document.getElementById('bookmark-modal').classList.add('hidden'); syncBodyScrollLock(); } };
 
       document.querySelectorAll('[data-policy]').forEach(function (btn) {
         btn.addEventListener('click', function () { openPolicyModal(btn.getAttribute('data-policy')); });
       });
-      document.getElementById('policy-close').onclick = function () { document.getElementById('policy-modal').classList.add('hidden'); };
-      document.getElementById('policy-modal').onclick = function (e) { if (e.target.id === 'policy-modal') document.getElementById('policy-modal').classList.add('hidden'); };
+      document.getElementById('policy-close').onclick = function () { document.getElementById('policy-modal').classList.add('hidden'); syncBodyScrollLock(); };
+      document.getElementById('policy-modal').onclick = function (e) { if (e.target.id === 'policy-modal') { document.getElementById('policy-modal').classList.add('hidden'); syncBodyScrollLock(); } };
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           document.getElementById('detail-modal').classList.add('hidden');
           document.getElementById('bookmark-modal').classList.add('hidden');
           document.getElementById('policy-modal').classList.add('hidden');
+          syncBodyScrollLock();
           if (state.sort === 'popular') renderGrid();
         }
       });
