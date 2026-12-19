@@ -20,17 +20,23 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
   <div class="fixed top-0 left-0 right-0 h-0.5 bg-slate-200/70 z-50">
     <div id="scroll-progress" class="h-full bg-blue-600 origin-left scale-x-0 transition-transform duration-75"></div>
   </div>
 
+  <!-- 헤더 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <a href="#top" class="flex items-center gap-2.5 group shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-white border border-amber-200/80 flex items-center justify-center shadow-sm overflow-hidden group-hover:border-amber-400 transition-colors">
           <svg class="w-7 h-7" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="혜택다이어리 로고">
             <path d="M8 14C13 13 19 14.5 24 18C29 14.5 35 13 40 14V35C35 34 29 35.5 24 39C19 35.5 13 34 8 35V14Z" stroke="#9A7B4F" stroke-width="2.4" stroke-linejoin="round"/>
             <path d="M24 18V39" stroke="#9A7B4F" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M15.5 21.5L16.3 24L18.8 24.8L16.3 25.6L15.5 28.1L14.7 25.6L12.2 24.8L14.7 24L15.5 21.5Z" fill="#9A7B4F"/>
+            <path d="M29.5 25.8L32.1 28.4L36.5 23.2" stroke="#9A7B4F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M31.5 14V8.5C31.5 7.4 32.4 6.5 33.5 6.5H34.5" stroke="#9A7B4F" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="35.5" cy="9" r="2.2" stroke="#9A7B4F" stroke-width="1.8"/>
           </svg>
         </div>
         <div class="leading-tight">
@@ -42,9 +48,12 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div id="sync-status" class="hidden sm:flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span id="sync-status-text" class="tabular-nums">업데이트 확인 중...</span>
+          <span id="sync-status-text" class="tabular-nums">데이터 동기화 중...</span>
         </div>
-        <button id="btn-open-bookmarks" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700">
+        <button id="btn-open-bookmarks" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition-colors">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
           <span>저장함</span>
           <span id="bookmark-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 tabular-nums">0</span>
         </button>
@@ -53,6 +62,7 @@
   </header>
 
   <main id="top" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <!-- 히어로 -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 mb-8">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
         <div class="max-w-2xl">
@@ -64,12 +74,12 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug mb-3">
             내가 놓치고 있는 정부 지원금과 환급 제도,<br class="hidden sm:block" /> 공식 출처 기준으로 한눈에 확인하세요.
           </h1>
-          <p class="text-sm sm:text-base text-slate-600">
-            자동 수집된 <code>data/benefits.json</code>을 기준으로 표시하며, KST 기준 마감 공고는 기본 목록에서 자동 숨김 처리됩니다.
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            혜택다이어리는 정부·공공기관의 공식 안내와 자동 수집 데이터(<code>benefits.json</code>)를 통합해 제공합니다. KST 기준 신청 기간이 지난 공고는 자동으로 숨겨집니다.
           </p>
         </div>
 
-        <div class="grid grid-cols-3 gap-3 shrink-0">
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
           <div class="rounded-2xl bg-slate-50 border border-slate-200/70 px-4 py-3 text-center">
             <div class="text-xs font-medium text-slate-500 mb-1">신청 가능</div>
             <div id="stat-active" class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">0</div>
@@ -86,67 +96,120 @@
       </div>
     </section>
 
+    <!-- 맞춤 혜택 간이 필터 -->
+    <section class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 mb-8 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold mb-1">내 조건에 맞는 혜택 빠른 필터</h2>
+          <p class="text-xs sm:text-sm text-slate-300">연령대와 가구 상황을 선택하면 해당되는 공식 제도를 바로 모아 보여드립니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="est-age" aria-label="연령대 선택" class="rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">연령대: 전체</option>
+            <option value="youth">청년 (만 19~34세)</option>
+            <option value="adult">중장년 (만 35~64세)</option>
+            <option value="senior">어르신 (만 65세 이상)</option>
+          </select>
+          <select id="est-status" aria-label="가구 상황 선택" class="rounded-xl bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">상황: 전체</option>
+            <option value="worker">직장인 · 구직자</option>
+            <option value="smallbiz">소상공인 · 자영업</option>
+            <option value="family">출산 · 양육 가구</option>
+            <option value="lowincome">저소득 · 취약계층</option>
+          </select>
+          <button id="btn-apply-est" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition-colors">적용하기</button>
+          <button id="btn-reset-est" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition-colors">초기화</button>
+        </div>
+      </div>
+      <div id="est-result-bar" class="hidden mt-4 pt-4 border-t border-slate-800 text-xs sm:text-sm text-blue-200"></div>
+    </section>
+
+    <!-- 카테고리 / 검색 / 정렬 -->
     <section class="mb-6 space-y-4">
       <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-        <input id="search-input" type="search" placeholder="제도명, 기관명, 키워드 검색" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40" />
-        <select id="sort-select" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700">
-          <option value="latest">최신 등록순</option>
-          <option value="deadline">마감 임박순</option>
-          <option value="title">가나다순</option>
-        </select>
-        <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer">
-          <input id="toggle-hide-expired" type="checkbox" checked class="w-4 h-4 rounded text-blue-600" />
-          <span>종료 공고 자동 숨김</span>
-        </label>
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="search-input" type="search" placeholder="제도명, 기관명, 키워드 검색 (예: K-패스, 환급, 월세, 장려금)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
+          <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="sort-select" aria-label="정렬 기준" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+            <option value="latest">최신 등록순</option>
+            <option value="deadline">마감 임박순</option>
+            <option value="title">가나다순</option>
+          </select>
+          <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer select-none">
+            <input id="toggle-hide-expired" type="checkbox" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300" />
+            <span>종료 공고 자동 숨김</span>
+          </label>
+        </div>
       </div>
     </section>
 
+    <!-- 카드 목록 -->
     <section>
       <div id="benefits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/80">
-        <p class="text-slate-700 font-semibold mb-3">조건에 맞는 공식 혜택이 없습니다.</p>
-        <button id="btn-empty-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold">전체 목록 보기</button>
+        <p class="text-slate-700 font-semibold mb-1">조건에 맞는 공식 혜택이 없습니다.</p>
+        <p class="text-xs sm:text-sm text-slate-500 mb-4">검색어를 변경하거나 필터를 초기화해 보세요.</p>
+        <button id="btn-empty-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">전체 목록 보기</button>
       </div>
     </section>
   </main>
 
   <footer class="mt-14 bg-white border-t border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-xs text-slate-500">
-      © <span id="footer-year">2026</span> 혜택다이어리 · 문의: benefitdiary.desk@gmail.com
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="font-extrabold text-slate-900 text-sm">혜택다이어리 (BENEFIT DIARY)</div>
+        <p class="text-xs text-slate-500 mt-1">
+          본 서비스는 대한민국 공식 기관의 공개 정보를 바탕으로 작성되며, 최종 신청 자격과 예산 소진 여부는 반드시 해당 공식 누리집에서 확인하시기 바랍니다.
+        </p>
+        <p class="text-xs text-slate-400 mt-1">© <span id="footer-year">2026</span> 혜택다이어리 · 문의: benefitdiary.desk@gmail.com</p>
+      </div>
     </div>
   </footer>
 
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60">
+  <!-- 상세 모달 (지원 규모·대상·제외 대상·준비 서류·신청 방법·팩트체크) -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4">
         <div>
-          <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold text-slate-900"></h3>
-          <p id="detail-agency" class="text-xs text-slate-500 mt-1"></p>
+          <div id="detail-badges" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
+          <h3 id="detail-title" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h3>
+          <p id="detail-agency" class="text-xs font-medium text-slate-500 mt-1"></p>
         </div>
-        <button id="detail-close" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+        <button id="detail-close" type="button" aria-label="닫기" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 text-lg shrink-0">✕</button>
       </div>
-      <div id="detail-body" class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700"></div>
-      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-        <button id="detail-bookmark-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold">저장하기</button>
-        <a id="detail-official-link" href="#top" target="_blank" rel="noopener noreferrer" class="px-5 py-2 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-semibold">공식 누리집 이동 ↗</a>
+      <div id="detail-body" class="p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed"></div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <button id="detail-bookmark-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-semibold text-slate-700 transition-colors">저장하기</button>
+        <a id="detail-official-link" href="#top" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors">공식 누리집에서 신청하기 ↗</a>
       </div>
     </div>
   </div>
 
-  <div id="bookmark-modal" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/50">
+  <!-- 저장함 드로어 -->
+  <div id="bookmark-modal" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="저장한 혜택">
     <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
         <h3 class="font-bold text-slate-900">저장한 혜택</h3>
-        <button id="bookmark-close" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+        <button id="bookmark-close" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
       </div>
       <div id="bookmark-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
     </div>
   </div>
 
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
   <script>
     (function () {
       'use strict';
+
       var STORAGE_BOOKMARKS = 'benefitdiary_bookmarks_v1';
       var ALLOWED_DOMAINS = [
         'gov.kr', 'go.kr', 'or.kr', 'korea.kr', 'korea-pass.kr',
@@ -182,36 +245,207 @@
         } catch (e) { return null; }
       }
 
-      function normalizeItem(raw, idx) {
-        var deadline = (raw.end_date || raw.deadline || '상시').trim() || '상시';
+      var SafeStorage = {
+        get: function (k, fb) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } },
+        set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+
+      // 기본 검증 상세 데이터 (신청 방법·서류·제외대상 포함)
+      var SEED_BENEFITS = [
+        {
+          id: 'k-pass',
+          title: 'K-패스 대중교통비 환급',
+          category: '교통·환급',
+          agency: '국토교통부 대도시권광역교통위원회',
+          amount: '월 이용액의 20~53% 환급',
+          summary: '월 15회 이상 정기적으로 대중교통(버스·지하철·GTX 등)을 이용할 경우 다음 달 이용 금액의 일정 비율을 환급받는 제도입니다.',
+          target: '만 19세 이상 국민 (청년 만 19~34세 30%, 저소득층 53% 우대)',
+          excluded: '기존 알뜰교통카드 미전환자, 지자체 중복 교통비 지원 일부 대상',
+          docs: '본인 명의 휴대폰, K-패스 전용 카드',
+          howToApply: '1) 카드사에서 K-패스 전용 카드 발급 → 2) K-패스 앱·누리집 회원가입 → 3) 카드번호 등록 완료 후 대중교통 이용 시 다음 달 자동 적립',
+          factCheck: '카드 발급만으로는 적립되지 않으며, 반드시 K-패스 앱·누리집에 카드 등록을 마친 이후 이용분부터 인정됩니다.',
+          publishedAt: '2026-12-18',
+          deadline: '상시',
+          ageGroups: ['youth', 'adult', 'senior'],
+          tags: ['worker', 'lowincome'],
+          url: 'https://korea-pass.kr'
+        },
+        {
+          id: 'youth-leap',
+          title: '청년도약계좌',
+          category: '청년·금융',
+          agency: '서민금융진흥원',
+          amount: '5년 만기 정부기여금 + 비과세 혜택',
+          summary: '매월 자유롭게 납입하면 개인소득 수준에 따라 정부기여금을 매칭하고 이자소득에 비과세 혜택을 제공하는 청년 자산형성 상품입니다.',
+          target: '만 19~34세 청년 중 개인소득 및 가구소득 기준 충족자',
+          excluded: '직전 3개년도 중 1회 이상 금융소득종합과세 대상자',
+          docs: '취급은행 앱 비대면 신청 (소득·가구정보 자동 스크래핑)',
+          howToApply: '1) 매월 가입 신청 기간에 취급은행 앱 접속 → 2) 비대면 가입 심사 요청 → 3) 서민금융진흥원 심사 통과 후 계좌 개설',
+          factCheck: '중도해지 시 비과세 및 정부기여금이 제한될 수 있으나, 특별중도해지 사유에 해당하면 혜택이 유지됩니다.',
+          publishedAt: '2026-12-17',
+          deadline: '상시',
+          ageGroups: ['youth'],
+          tags: ['worker'],
+          url: 'https://www.kinfa.or.kr'
+        },
+        {
+          id: 'youth-rent',
+          title: '청년월세 한시 특별지원',
+          category: '주거·월세',
+          agency: '국토교통부 · 복지로',
+          amount: '월 최대 20만 원 지원',
+          summary: '경제적 어려움을 겪는 무주택 독립 청년에게 실제 납부하는 월세 범위 내에서 주거비를 지원합니다.',
+          target: '부모와 별도 거주하는 만 19~34세 무주택 청년 (소득·재산 기준 충족)',
+          excluded: '주택 소유자, 공공임대주택 거주자, 지자체 월세 지원 중복 수혜자',
+          docs: '임대차계약서, 월세 이체 증빙, 가족관계증명서, 통장사본',
+          howToApply: '1) 복지로 누리집/앱 로그인 → 2) 청년월세 특별지원 신청 → 3) 임대차계약서·이체 증빙 업로드 또는 주소지 행정복지센터 방문 신청',
+          factCheck: '보증금과 월세 기준 및 원가구 소득 산정 기준은 연도별 지침을 신청 전 복지로에서 확인해야 합니다.',
+          publishedAt: '2026-12-15',
+          deadline: '상시',
+          ageGroups: ['youth'],
+          tags: ['worker', 'lowincome'],
+          url: 'https://www.bokjiro.go.kr'
+        },
+        {
+          id: 'hrd-card',
+          title: '국민내일배움카드',
+          category: '취업·교육',
+          agency: '고용노동부 (HRD-Net)',
+          amount: '5년간 300~500만 원 훈련비 지원',
+          summary: '구직자·재직자·자영업자가 직무 역량 향상 및 자격증 취득 훈련을 받을 때 국비로 훈련비를 지원하는 제도입니다.',
+          target: '대부분의 국민 (졸업예정 대학생, 재직자, 구직자, 자영업자 포함)',
+          excluded: '현직 공무원, 사립학교 교직원, 일정 소득 이상 재직자 등',
+          docs: 'HRD-Net 온라인 신청, 신분증',
+          howToApply: '1) HRD-Net 회원가입 → 2) 국민내일배움카드 발급 신청 → 3) 카드 수령 후 원하는 훈련 과정 수강 신청',
+          factCheck: '훈련 과정에 따라 자부담 비율이 다르며, 출석률 기준을 충족해야 장려금 및 훈련비 지원이 유지됩니다.',
+          publishedAt: '2026-12-14',
+          deadline: '상시',
+          ageGroups: ['youth', 'adult'],
+          tags: ['worker', 'smallbiz'],
+          url: 'https://www.hrd.go.kr'
+        },
+        {
+          id: 'eitc',
+          title: '근로·자녀장려금',
+          category: '세금·환급',
+          agency: '국세청 홈택스',
+          amount: '가구 유형별 차등 현금 지급',
+          summary: '일은 하지만 소득이 적어 생활이 어려운 근로자·사업자·종교인 가구에 실질소득을 지원하는 근로연계형 소득지원 제도입니다.',
+          target: '소득 및 재산 요건을 충족하는 단독·홑벌이·맞벌이 가구',
+          excluded: '대한민국 국적을 보유하지 않은 자(일부 예외), 전문직 사업자 등',
+          docs: '국세청 홈택스·손택스 신청 안내문 개별인증번호',
+          howToApply: '1) 국세청 홈택스·손택스 접속 → 2) 장려금 신청 메뉴 선택 → 3) 개별인증번호 입력 또는 본인인증 후 계좌 등록·제출',
+          factCheck: '정기 신청 기간 외에도 기한 후 신청이 가능하지만 지급액이 감액될 수 있습니다.',
+          publishedAt: '2026-12-16',
+          deadline: '2026-12-31',
+          ageGroups: ['youth', 'adult', 'senior'],
+          tags: ['worker', 'smallbiz', 'family', 'lowincome'],
+          url: 'https://www.hometax.go.kr'
+        },
+        {
+          id: 'energy-voucher',
+          title: '에너지바우처',
+          category: '생활·복지',
+          agency: '산업통상자원부 · 한국에너지공단',
+          amount: '세대원 수별 냉·난방비 지원',
+          summary: '에너지 취약계층이 전기, 도시가스, 지역난방, 등유, LPG, 연탄을 구입할 수 있도록 이용권을 지원합니다.',
+          target: '국민기초생활보장 수급세대 중 노인·영유아·장애인·임산부 등 포함 가구',
+          excluded: '세대원 모두가 보장시설 수급자인 경우 등',
+          docs: '신분증, 에너지바우처 신청서',
+          howToApply: '1) 관할 읍·면·동 행정복지센터 방문 또는 복지로 온라인 신청 → 2) 요금차감 또는 실물카드 방식 선택',
+          factCheck: '미사용 잔액은 원칙적으로 이월되지 않으므로 사용 기간 내 소진해야 합니다.',
+          publishedAt: '2026-12-13',
+          deadline: '2026-12-31',
+          ageGroups: ['adult', 'senior'],
+          tags: ['lowincome', 'family'],
+          url: 'https://www.energyv.or.kr'
+        },
+        {
+          id: 'card-point',
+          title: '카드포인트 통합조회·계좌입금',
+          category: '교통·환급',
+          agency: '여신금융협회',
+          amount: '소멸 예정 포인트 전액 현금화',
+          summary: '여러 카드사에 흩어져 있는 포인트를 한 번에 조회하고 본인 명의 계좌로 즉시 입금할 수 있는 공식 무료 서비스입니다.',
+          target: '국내 신용·체크카드 보유자 누구나',
+          excluded: '제휴 항공사 마일리지 등 일부 비현금성 포인트',
+          docs: '본인 명의 휴대폰 또는 간편인증',
+          howToApply: '1) cardpoint.or.kr 접속 → 2) 본인인증 → 3) 통합조회 후 계좌입금 신청 클릭',
+          factCheck: '수수료는 무료이며 공식 누리집 외 문자 링크는 스미싱에 유의하세요.',
+          publishedAt: '2026-12-18',
+          deadline: '상시',
+          ageGroups: ['youth', 'adult', 'senior'],
+          tags: ['worker', 'smallbiz', 'family', 'lowincome'],
+          url: 'https://www.cardpoint.or.kr'
+        },
+        {
+          id: 'smallbiz-fund',
+          title: '소상공인 정책자금 (직접·대리대출)',
+          category: '소상공인',
+          agency: '소상공인시장진흥공단',
+          amount: '저금리 운전자금·시설자금 융자',
+          summary: '경영에 어려움을 겪는 소상공인에게 시중은행보다 낮은 금리로 사업 운영 자금을 지원합니다.',
+          target: '상시근로자 기준을 충족하는 소상공인',
+          excluded: '세금 체납, 금융기관 연체, 유흥·사행성 업종 등',
+          docs: '사업자등록증, 부가가치세 과세표준증명원, 매출 증빙',
+          howToApply: '1) 소상공인정책자금 누리집(ols.semas.or.kr) 접속 → 2) 월별 접수 일정 확인 후 온라인 신청 → 3) 서류 심사 및 약정 체결',
+          factCheck: '예산 소진 시 조기 마감될 수 있으므로 접수 시작일을 미리 확인하세요.',
+          publishedAt: '2026-12-17',
+          deadline: '2026-12-28',
+          ageGroups: ['youth', 'adult', 'senior'],
+          tags: ['smallbiz'],
+          url: 'https://ols.semas.or.kr'
+        }
+      ];
+
+      function normalizeExternalItem(raw, idx) {
+        var title = String(raw.title || '').trim();
+        var deadline = String(raw.end_date || raw.deadline || '').trim() || '상시';
+        var applyUrl = String(raw.apply_url || raw.url || '').trim();
+        var agency = String(raw.agency || raw.category || '공식 기관').trim();
         return {
-          id: String(raw.id || 'item-' + idx),
-          title: String(raw.title || '').trim(),
-          category: String(raw.category || '기타').trim(),
-          agency: String(raw.agency || raw.category || '공식 기관').trim(),
+          id: 'json-' + String(raw.id || idx),
+          title: title,
+          category: String(raw.category || '공공혜택').trim(),
+          agency: agency,
           amount: String(raw.amount || '공식 안내 기준 지원').trim(),
-          summary: String(raw.summary || '').trim(),
-          target: String(raw.target || '공식 공고 대상 기준 확인').trim(),
-          excluded: String(raw.excluded || '기관별 제외 기준 확인').trim(),
-          docs: String(raw.docs || '공식 누리집 안내 참조').trim(),
-          factCheck: String(raw.factCheck || '자동 수집된 공식 데이터입니다.').trim(),
+          summary: String(raw.summary || '공식 누리집에서 상세 지원 내용을 확인하세요.').trim(),
+          target: String(raw.target || agency + ' 공고 기준 충족 대상자 (세부 요건은 공식 누리집 확인)').trim(),
+          excluded: String(raw.excluded || '중복 수혜 제한 등 기관별 제외 기준을 공식 페이지에서 확인하세요.').trim(),
+          docs: String(raw.docs || '본인인증 수단 및 사업별 증빙 서류 (공식 누리집 안내 참조)').trim(),
+          howToApply: String(raw.how_to_apply || '1) 아래 "공식 누리집에서 신청하기" 클릭 → 2) 상세 안내·지원 대상 확인 → 3) 온라인 신청 또는 관할 기관 방문 접수').trim(),
+          factCheck: String(raw.factCheck || '자동 수집(data/benefits.json)된 공식 공공서비스 데이터입니다. 최신 예산 소진 및 마감 여부는 공식 누리집에서 최종 확인하세요.').trim(),
           publishedAt: String(raw.updated_at || raw.publishedAt || getTodayKST()).slice(0, 10),
           deadline: deadline,
           status: String(raw.status || 'active').toLowerCase(),
-          url: raw.apply_url || raw.url || ''
+          ageGroups: Array.isArray(raw.ageGroups) ? raw.ageGroups : ['youth', 'adult', 'senior'],
+          tags: Array.isArray(raw.tags) ? raw.tags : ['worker', 'smallbiz', 'family', 'lowincome'],
+          url: applyUrl
         };
       }
 
       var state = {
-        items: [],
+        items: SEED_BENEFITS.slice(),
         category: '전체',
         search: '',
         sort: 'latest',
         hideExpired: true,
-        bookmarks: JSON.parse(localStorage.getItem(STORAGE_BOOKMARKS) || '[]'),
+        estAge: 'all',
+        estStatus: 'all',
+        bookmarks: SafeStorage.get(STORAGE_BOOKMARKS, []),
         todayKST: getTodayKST(),
         activeDetailId: null
       };
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2500);
+      }
 
       function getItemStatus(item) {
         if (item.status === 'expired' || item.status === 'closed') {
@@ -231,18 +465,22 @@
       function el(tag, cls, text) {
         var n = document.createElement(tag);
         if (cls) n.className = cls;
-        if (text !== undefined) n.textContent = String(text);
+        if (text !== undefined && text !== null) n.textContent = String(text);
         return n;
       }
 
       function renderTabs() {
-        var cats = ['전체'].concat(Array.from(new Set(state.items.map(function (x) { return x.category; })))).concat(['종료 아카이브']);
+        var catSet = [];
+        state.items.forEach(function (x) {
+          if (x.category && catSet.indexOf(x.category) === -1) catSet.push(x.category);
+        });
+        var cats = ['전체'].concat(catSet).concat(['종료 아카이브']);
         var wrap = document.getElementById('category-tabs');
         wrap.textContent = '';
         cats.forEach(function (cat) {
           var active = state.category === cat;
-          var btn = el('button', 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border ' +
-            (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'), cat);
+          var btn = el('button', 'shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-colors ' +
+            (active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'), cat);
           btn.type = 'button';
           btn.onclick = function () { state.category = cat; renderTabs(); renderGrid(); };
           wrap.appendChild(btn);
@@ -256,13 +494,18 @@
           if (state.category === '종료 아카이브') return st.expired;
           if (state.hideExpired && st.expired) return false;
           if (state.category !== '전체' && item.category !== state.category) return false;
+          if (state.estAge !== 'all' && item.ageGroups.indexOf(state.estAge) === -1) return false;
+          if (state.estStatus !== 'all' && item.tags.indexOf(state.estStatus) === -1) return false;
           if (!q) return true;
-          return (item.title + ' ' + item.agency + ' ' + item.summary + ' ' + item.category).toLowerCase().indexOf(q) !== -1;
+          var hay = (item.title + ' ' + item.agency + ' ' + item.summary + ' ' + item.category + ' ' + item.amount).toLowerCase();
+          return hay.indexOf(q) !== -1;
         }).sort(function (a, b) {
           if (state.sort === 'title') return a.title.localeCompare(b.title, 'ko');
           if (state.sort === 'deadline') {
             var sa = getItemStatus(a), sb = getItemStatus(b);
-            return (sa.diff === null ? 99999 : sa.diff) - (sb.diff === null ? 99999 : sb.diff);
+            var da = sa.diff === null ? 99999 : (sa.expired ? 999999 : sa.diff);
+            var db = sb.diff === null ? 99999 : (sb.expired ? 999999 : sb.diff);
+            return da - db;
           }
           return (b.publishedAt || '').localeCompare(a.publishedAt || '');
         });
@@ -287,21 +530,31 @@
 
         list.forEach(function (item) {
           var st = getItemStatus(item);
-          var card = el('article', 'benefit-card bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 p-5 flex flex-col justify-between cursor-pointer');
+          var bookmarked = state.bookmarks.indexOf(item.id) !== -1;
+          var card = el('article', 'benefit-card bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 hover:shadow-md transition-all p-5 flex flex-col justify-between cursor-pointer');
           card.onclick = function () { openDetail(item.id); };
 
           var top = el('div');
-          var badges = el('div', 'flex items-center gap-1.5 mb-3');
-          badges.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold', item.category));
-          badges.appendChild(el('span', 'px-2 py-0.5 rounded-md text-[11px] font-semibold ' +
+          var badges = el('div', 'flex items-center justify-between gap-2 mb-3');
+          var left = el('div', 'flex flex-wrap items-center gap-1.5');
+          left.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold', item.category));
+          left.appendChild(el('span', 'px-2 py-0.5 rounded-md text-[11px] font-semibold ' +
             (st.expired ? 'bg-slate-200 text-slate-600' : st.urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'), st.label));
+
+          var bm = el('button', 'text-sm px-1.5 py-0.5 rounded-lg hover:bg-slate-100 ' + (bookmarked ? 'text-blue-600' : 'text-slate-300'), bookmarked ? '★' : '☆');
+          bm.type = 'button';
+          bm.onclick = function (e) { e.stopPropagation(); toggleBookmark(item.id); };
+
+          badges.appendChild(left);
+          badges.appendChild(bm);
           top.appendChild(badges);
-          top.appendChild(el('h3', 'font-bold text-slate-900 text-base mb-1.5', item.title));
-          top.appendChild(el('p', 'text-xs sm:text-sm text-slate-600 line-clamp-2', item.summary));
+          top.appendChild(el('h3', 'font-bold text-slate-900 text-base leading-snug mb-1.5', item.title));
+          top.appendChild(el('p', 'text-xs font-medium text-blue-700 mb-2', item.amount));
+          top.appendChild(el('p', 'text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2', item.summary));
 
           var bottom = el('div', 'mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500');
           bottom.appendChild(el('span', 'truncate pr-2', item.agency));
-          bottom.appendChild(el('span', 'font-semibold text-slate-700', '자세히 →'));
+          bottom.appendChild(el('span', 'font-semibold text-slate-700 shrink-0', '신청방법·자세히 →'));
 
           card.appendChild(top);
           card.appendChild(bottom);
@@ -309,16 +562,72 @@
         });
       }
 
+      function toggleBookmark(id) {
+        var i = state.bookmarks.indexOf(id);
+        if (i === -1) { state.bookmarks.push(id); showToast('저장함에 추가되었습니다.'); }
+        else { state.bookmarks.splice(i, 1); showToast('저장함에서 제거되었습니다.'); }
+        SafeStorage.set(STORAGE_BOOKMARKS, state.bookmarks);
+        renderGrid();
+        renderBookmarkList();
+        if (state.activeDetailId === id) {
+          document.getElementById('detail-bookmark-btn').textContent = state.bookmarks.indexOf(id) !== -1 ? '저장됨 (해제)' : '저장하기';
+        }
+      }
+
+      function renderBookmarkList() {
+        var list = document.getElementById('bookmark-list');
+        list.textContent = '';
+        if (state.bookmarks.length === 0) {
+          list.appendChild(el('p', 'text-sm text-slate-500 text-center py-10', '아직 저장한 혜택이 없습니다.'));
+          return;
+        }
+        state.bookmarks.forEach(function (id) {
+          var item = state.items.find(function (x) { return x.id === id; });
+          if (!item) return;
+          var row = el('div', 'p-3.5 rounded-2xl border border-slate-200 hover:border-blue-300 cursor-pointer');
+          row.onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); openDetail(item.id); };
+          row.appendChild(el('div', 'text-sm font-bold text-slate-900 mb-1', item.title));
+          row.appendChild(el('div', 'text-xs text-blue-700 font-medium', item.amount));
+          list.appendChild(row);
+        });
+      }
+
       function openDetail(id) {
         var item = state.items.find(function (x) { return x.id === id; });
         if (!item) return;
         state.activeDetailId = id;
+
+        var badges = document.getElementById('detail-badges');
+        badges.textContent = '';
+        badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold', item.category));
+        var st = getItemStatus(item);
+        badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full text-xs font-semibold ' +
+          (st.expired ? 'bg-slate-200 text-slate-600' : st.urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'), st.label));
+
         document.getElementById('detail-title').textContent = item.title;
-        document.getElementById('detail-agency').textContent = item.agency + ' · 갱신일: ' + item.publishedAt;
+        document.getElementById('detail-agency').textContent = '관할 기관: ' + item.agency + ' · 갱신일: ' + item.publishedAt;
+
         var body = document.getElementById('detail-body');
         body.textContent = '';
-        body.appendChild(el('p', '', item.summary));
-        body.appendChild(el('p', 'text-xs text-slate-500', '마감 기준: ' + item.deadline + ' / 상태: ' + item.status));
+        function block(label, text, tone) {
+          var cls = tone === 'blue'
+            ? 'p-4 rounded-2xl bg-blue-50/70 border border-blue-100'
+            : tone === 'amber'
+              ? 'p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70'
+              : 'p-4 rounded-2xl bg-slate-50 border border-slate-200/70';
+          var labelCls = tone === 'blue' ? 'text-blue-800' : tone === 'amber' ? 'text-amber-800' : 'text-slate-500';
+          var box = el('div', cls);
+          box.appendChild(el('div', 'text-xs font-bold mb-1 ' + labelCls, label));
+          box.appendChild(el('p', 'text-sm text-slate-800 leading-relaxed whitespace-pre-line', text));
+          body.appendChild(box);
+        }
+
+        block('지원 규모 · 핵심 내용', item.amount + ' — ' + item.summary, 'blue');
+        block('신청 방법 (단계별 안내)', item.howToApply, 'amber');
+        block('지원 대상', item.target);
+        block('제외 대상 (유의사항)', item.excluded);
+        block('준비 서류', item.docs);
+        block('팩트체크 확인 포인트', item.factCheck);
 
         var safe = sanitizeOfficialUrl(item.url);
         var link = document.getElementById('detail-official-link');
@@ -327,28 +636,38 @@
 
         var bmBtn = document.getElementById('detail-bookmark-btn');
         bmBtn.textContent = state.bookmarks.indexOf(id) !== -1 ? '저장됨 (해제)' : '저장하기';
-        bmBtn.onclick = function () {
-          var i = state.bookmarks.indexOf(id);
-          if (i === -1) state.bookmarks.push(id); else state.bookmarks.splice(i, 1);
-          localStorage.setItem(STORAGE_BOOKMARKS, JSON.stringify(state.bookmarks));
-          renderGrid();
-          bmBtn.textContent = state.bookmarks.indexOf(id) !== -1 ? '저장됨 (해제)' : '저장하기';
-        };
+        bmBtn.onclick = function () { toggleBookmark(id); };
+
         document.getElementById('detail-modal').classList.remove('hidden');
       }
 
-      function loadBenefitsJson() {
+      // 기본 상세 데이터 + data/benefits.json 통합 로드 (제목 기준 중복 제거)
+      function loadMergedBenefits() {
         fetch('./data/benefits.json?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { if (!r.ok) throw new Error('fetch failed'); return r.json(); })
           .then(function (data) {
             if (!Array.isArray(data)) throw new Error('invalid json');
-            state.items = data.map(normalizeItem);
-            document.getElementById('sync-status-text').textContent = 'JSON 동기화 (' + state.items.length + '건)';
+            var merged = SEED_BENEFITS.slice();
+            var existingTitles = {};
+            merged.forEach(function (x) { existingTitles[x.title.replace(/\s+/g, '').toLowerCase()] = true; });
+
+            var added = 0;
+            data.forEach(function (raw, idx) {
+              var norm = normalizeExternalItem(raw, idx);
+              var key = norm.title.replace(/\s+/g, '').toLowerCase();
+              if (!norm.title || existingTitles[key]) return;
+              existingTitles[key] = true;
+              merged.push(norm);
+              added++;
+            });
+
+            state.items = merged;
+            document.getElementById('sync-status-text').textContent = '통합 동기화 (' + state.items.length + '건 · 자동 +' + added + ')';
             renderTabs();
             renderGrid();
           })
           .catch(function () {
-            document.getElementById('sync-status-text').textContent = 'JSON 로드 실패';
+            document.getElementById('sync-status-text').textContent = '기본 데이터 표시 (' + state.items.length + '건)';
             renderTabs();
             renderGrid();
           });
@@ -356,21 +675,58 @@
 
       document.getElementById('today-kst-label').textContent = state.todayKST + ' KST';
       document.getElementById('footer-year').textContent = state.todayKST.slice(0, 4);
-      document.getElementById('search-input').oninput = function (e) { state.search = e.target.value; renderGrid(); };
+
+      var searchInput = document.getElementById('search-input');
+      var clearBtn = document.getElementById('btn-clear-search');
+      searchInput.oninput = function () {
+        clearBtn.classList.toggle('hidden', !searchInput.value);
+        state.search = searchInput.value;
+        renderGrid();
+      };
+      clearBtn.onclick = function () {
+        searchInput.value = '';
+        state.search = '';
+        clearBtn.classList.add('hidden');
+        renderGrid();
+      };
+
       document.getElementById('sort-select').onchange = function (e) { state.sort = e.target.value; renderGrid(); };
       document.getElementById('toggle-hide-expired').onchange = function (e) { state.hideExpired = e.target.checked; renderGrid(); };
-      document.getElementById('btn-empty-reset').onclick = function () { state.category = '전체'; state.search = ''; renderTabs(); renderGrid(); };
-      document.getElementById('detail-close').onclick = function () { document.getElementById('detail-modal').classList.add('hidden'); };
-      document.getElementById('btn-open-bookmarks').onclick = function () {
-        var list = document.getElementById('bookmark-list');
-        list.textContent = '';
-        state.bookmarks.forEach(function (id) {
-          var item = state.items.find(function (x) { return x.id === id; });
-          if (item) list.appendChild(el('div', 'p-3 rounded-xl border border-slate-200 text-sm font-semibold', item.title));
-        });
-        document.getElementById('bookmark-modal').classList.remove('hidden');
+
+      document.getElementById('btn-apply-est').onclick = function () {
+        state.estAge = document.getElementById('est-age').value;
+        state.estStatus = document.getElementById('est-status').value;
+        var bar = document.getElementById('est-result-bar');
+        bar.textContent = '선택하신 조건에 해당하는 공식 제도 ' + getFiltered().length + '건을 표시하고 있습니다.';
+        bar.classList.remove('hidden');
+        renderGrid();
       };
+      document.getElementById('btn-reset-est').onclick = function () {
+        state.estAge = 'all'; state.estStatus = 'all';
+        document.getElementById('est-age').value = 'all';
+        document.getElementById('est-status').value = 'all';
+        document.getElementById('est-result-bar').classList.add('hidden');
+        renderGrid();
+      };
+      document.getElementById('btn-empty-reset').onclick = function () {
+        state.category = '전체'; state.search = ''; state.estAge = 'all'; state.estStatus = 'all';
+        searchInput.value = ''; clearBtn.classList.add('hidden');
+        document.getElementById('est-age').value = 'all';
+        document.getElementById('est-status').value = 'all';
+        document.getElementById('est-result-bar').classList.add('hidden');
+        renderTabs(); renderGrid();
+      };
+
+      document.getElementById('detail-close').onclick = function () { document.getElementById('detail-modal').classList.add('hidden'); };
+      document.getElementById('detail-modal').onclick = function (e) { if (e.target.id === 'detail-modal') document.getElementById('detail-modal').classList.add('hidden'); };
+      document.getElementById('btn-open-bookmarks').onclick = function () { renderBookmarkList(); document.getElementById('bookmark-modal').classList.remove('hidden'); };
       document.getElementById('bookmark-close').onclick = function () { document.getElementById('bookmark-modal').classList.add('hidden'); };
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.getElementById('detail-modal').classList.add('hidden');
+          document.getElementById('bookmark-modal').classList.add('hidden');
+        }
+      });
 
       window.addEventListener('scroll', function () {
         var doc = document.documentElement;
@@ -378,7 +734,7 @@
         document.getElementById('scroll-progress').style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
       }, { passive: true });
 
-      loadBenefitsJson();
+      loadMergedBenefits();
     })();
   </script>
 </body>
