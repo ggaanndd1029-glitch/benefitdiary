@@ -10,13 +10,16 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="https://benefitdiary.site/" />
 
-  <!-- Open Graph / SNS 메타 -->
+  <!-- Open Graph / Twitter -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="혜택다이어리 (BENEFIT DIARY)" />
   <meta property="og:title" content="혜택다이어리 — 공식 검증 혜택·지원금 리포트" />
   <meta property="og:description" content="정부·공공기관 지원금, 환급, 바우처 정보를 KST 마감 기준으로 정리한 혜택 디렉터리입니다." />
   <meta property="og:url" content="https://benefitdiary.site/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="혜택다이어리 — 공식 검증 혜택·지원금 리포트" />
+  <meta name="twitter:description" content="정부·공공기관 지원금, 환급, 바우처 정보를 KST 마감 기준으로 정리한 혜택 디렉터리입니다." />
 
   <!-- 구조화 데이터 (SEO & GEO) -->
   <script type="application/ld+json">
@@ -50,7 +53,29 @@
             "@type": "Answer",
             "text": "혜택다이어리는 참고용 요약 리포트이며, 최종 자격·예산 소진 여부·접수는 반드시 연결된 공식 기관 누리집(gov.kr, go.kr 등)에서 확인해야 합니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "가장 많이 찾는 정부 환급·지원금 제도는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "K-패스 대중교통비 환급, 근로·자녀장려금, 카드포인트 통합조회·계좌입금, 청년도약계좌, 청년월세 한시 특별지원 등이 대표적입니다."
+          }
         }
+      ]
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "혜택다이어리 주요 공공 혜택",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "K-패스 대중교통비 환급", "url": "https://korea-pass.kr" },
+        { "@type": "ListItem", "position": 2, "name": "근로·자녀장려금", "url": "https://www.hometax.go.kr" },
+        { "@type": "ListItem", "position": 3, "name": "카드포인트 통합조회·계좌입금", "url": "https://www.cardpoint.or.kr" },
+        { "@type": "ListItem", "position": 4, "name": "청년도약계좌", "url": "https://www.kinfa.or.kr" },
+        { "@type": "ListItem", "position": 5, "name": "청년월세 한시 특별지원", "url": "https://www.bokjiro.go.kr" }
       ]
     }
   </script>
@@ -118,7 +143,7 @@
           <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
-          <span class="hidden xs:inline">저장함</span>
+          <span class="hidden sm:inline">저장함</span>
           <span id="bookmark-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 tabular-nums">0</span>
         </button>
       </div>
@@ -225,6 +250,30 @@
         <p class="text-slate-700 font-semibold mb-1">조건에 맞는 공식 혜택이 없습니다.</p>
         <p class="text-xs sm:text-sm text-slate-500 mb-4">검색어를 변경하거나 필터를 초기화해 보세요.</p>
         <button id="btn-empty-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition-colors">전체 목록 보기</button>
+      </div>
+      <noscript>
+        <div class="mt-4 p-5 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700">
+          주요 공공 혜택: K-패스 대중교통비 환급, 근로·자녀장려금, 카드포인트 통합조회·계좌입금, 청년도약계좌, 청년월세 한시 특별지원, 국민내일배움카드, 에너지바우처 등.
+        </div>
+      </noscript>
+    </section>
+
+    <!-- GEO & SEO용 정적 자주 묻는 질문 -->
+    <section class="mt-8 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm" aria-label="자주 묻는 질문">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">자주 묻는 질문 (FAQ)</h2>
+      <div class="space-y-3 text-sm text-slate-700">
+        <details class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="font-bold text-slate-900 cursor-pointer">혜택다이어리의 지원금·환급 정보는 어떻게 갱신되나요?</summary>
+          <p class="mt-2 leading-relaxed">공식 공공서비스 데이터와 기준 정보를 통합해 갱신하며, 한국 표준시(KST) 기준으로 신청 기간이 지난 공고는 기본 목록에서 자동으로 숨김 처리됩니다.</p>
+        </details>
+        <details class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="font-bold text-slate-900 cursor-pointer">실제 신청은 어디서 해야 하나요?</summary>
+          <p class="mt-2 leading-relaxed">혜택다이어리는 참고용 요약 리포트이며, 최종 자격·예산 소진 여부·접수는 반드시 연결된 공식 기관 누리집(gov.kr, go.kr 등)에서 확인해야 합니다.</p>
+        </details>
+        <details class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+          <summary class="font-bold text-slate-900 cursor-pointer">가장 많이 찾는 정부 환급·지원금 제도는 무엇인가요?</summary>
+          <p class="mt-2 leading-relaxed">K-패스 대중교통비 환급, 근로·자녀장려금, 카드포인트 통합조회·계좌입금, 청년도약계좌, 청년월세 한시 특별지원 등이 대표적입니다.</p>
+        </details>
       </div>
     </section>
 
@@ -1159,7 +1208,6 @@
       }
 
       function initMonetization() {
-        // 1) Google AdSense Auto Ads (clientId 형식 검증)
         if (ADSENSE_CONFIG.enabled && ADSENSE_CONFIG.autoAds && /^ca-pub-\d+$/.test(ADSENSE_CONFIG.clientId)) {
           try {
             (window.adsbygoogle = window.adsbygoogle || []).push({
@@ -1169,7 +1217,6 @@
           } catch (e) {}
         }
 
-        // 2) Coupang Partners Dynamic Banner (모바일 반응형 + 보안 강화)
         var discEl = document.getElementById('coupang-disclosure');
         if (discEl && COUPANG_CONFIG.disclosure) {
           discEl.textContent = COUPANG_CONFIG.disclosure;
