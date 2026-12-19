@@ -1113,73 +1113,56 @@
           });
         }
 
-        // 2) Coupang Partners Dynamic Banner
+        // 2) Coupang Partners Dynamic Banner (컨테이너 직접 마운트)
         var discEl = document.getElementById('coupang-disclosure');
         if (discEl && COUPANG_CONFIG.disclosure) {
           discEl.textContent = COUPANG_CONFIG.disclosure;
         }
         var cpContainer = document.getElementById('coupang-banner-container');
-        if (COUPANG_CONFIG.enabled && cpContainer && /^\d+$/.test(String(COUPANG_CONFIG.bannerId || '').trim())) {
+        if (
+          COUPANG_CONFIG.enabled &&
+          cpContainer &&
+          cpContainer.getAttribute('data-coupang-mounted') !== '1' &&
+          /^\d+$/.test(String(COUPANG_CONFIG.bannerId || '').trim())
+        ) {
           var safeId = Number(COUPANG_CONFIG.bannerId.trim());
           var safeTracking = String(COUPANG_CONFIG.trackingCode || '').replace(/[^a-zA-Z0-9_-]/g, '');
           var safeTemplate = String(COUPANG_CONFIG.template || 'carousel').replace(/[^a-zA-Z0-9_-]/g, '');
           var safeWidth = String(COUPANG_CONFIG.width || '680').replace(/[^\d]/g, '') || '680';
           var safeHeight = String(COUPANG_CONFIG.height || '140').replace(/[^\d]/g, '') || '140';
 
-          function mountCoupangBanner() {
+          cpContainer.setAttribute('data-coupang-mounted', '1');
+          cpContainer.textContent = '';
+          cpContainer.classList.remove('border-dashed', 'bg-slate-50');
+
+          var cpScript = document.createElement('script');
+          cpScript.src = 'https://ads-partners.coupang.com/g.js';
+          cpScript.async = false;
+          cpScript.onload = function () {
             try {
               if (!window.PartnersCoupang || typeof window.PartnersCoupang.G !== 'function') return;
-              cpContainer.textContent = '';
-              cpContainer.classList.remove('border-dashed', 'bg-slate-50');
-              var mountHost = document.createElement('div');
-              mountHost.id = 'coupang-widget-mount';
-              cpContainer.appendChild(mountHost);
-
-              var origWrite = document.write;
-              var buffer = '';
-              document.write = function (html) { buffer += String(html || ''); };
-              try {
-                new window.PartnersCoupang.G({
+              var runner = document.createElement('script');
+              runner.text =
+                'new PartnersCoupang.G(' +
+                JSON.stringify({
                   id: safeId,
                   template: safeTemplate,
                   trackingCode: safeTracking,
                   width: safeWidth,
                   height: safeHeight,
                   tsource: ''
-                });
-              } finally {
-                document.write = origWrite;
-              }
-              if (buffer) {
-                var iframe = document.createElement('iframe');
-                iframe.title = '쿠팡 파트너스 추천 배너';
-                iframe.sandbox = 'allow-scripts allow-popups allow-popups-to-escape-sandbox';
-                iframe.style.width = '100%';
-                iframe.style.maxWidth = safeWidth + 'px';
-                iframe.style.height = safeHeight + 'px';
-                iframe.style.border = '0';
-                iframe.srcdoc = '<!DOCTYPE html><html><body style="margin:0;overflow:hidden;">' + buffer + '</body></html>';
-                mountHost.appendChild(iframe);
-              }
+                }) +
+                ');';
+              cpContainer.appendChild(runner);
             } catch (e) {
               console.warn('Coupang banner init failed:', e);
             }
-          }
-
-          if (window.PartnersCoupang && typeof window.PartnersCoupang.G === 'function') {
-            mountCoupangBanner();
-          } else if (!document.querySelector('script[data-coupang-g="1"]')) {
-            var cpScript = document.createElement('script');
-            cpScript.src = 'https://ads-partners.coupang.com/g.js';
-            cpScript.async = true;
-            cpScript.setAttribute('data-coupang-g', '1');
-            cpScript.onload = mountCoupangBanner;
-            cpScript.onerror = function () {
-              cpContainer.textContent = '';
-              cpContainer.appendChild(el('p', 'text-xs text-slate-500', '쿠팡 파트너스 배너 스크립트를 불러오지 못했습니다.'));
-            };
-            document.head.appendChild(cpScript);
-          }
+          };
+          cpScript.onerror = function () {
+            cpContainer.textContent = '';
+            cpContainer.appendChild(el('p', 'text-xs text-slate-500', '쿠팡 파트너스 배너 스크립트를 불러오지 못했습니다.'));
+          };
+          cpContainer.appendChild(cpScript);
         }
       }
 
