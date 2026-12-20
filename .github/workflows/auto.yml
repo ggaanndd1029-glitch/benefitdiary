@@ -2,186 +2,47 @@ name: Full Auto Benefits Sync
 
 on:
   schedule:
-    - cron: "0 22 * * *" # 매일 07:00 KST
+    - cron: '0 22 * * *' # KST 07:00
+    - cron: '0 3 * * *'  # KST 12:00
+    - cron: '0 11 * * *' # KST 20:00
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: benefits-sync
+  cancel-in-progress: true
+
 jobs:
   sync:
     runs-on: ubuntu-latest
-    env:
-      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Reset & sync clean benefits
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install requests
+
+      - name: Run benefits sync
+        env:
+          PUBLIC_DATA_API_KEY: ${{ secrets.PUBLIC_DATA_API_KEY }}
+          PUBLIC_DATA_API_URL: ${{ secrets.PUBLIC_DATA_API_URL }}
+        run: python sync_benefits.py
+
+      - name: Commit and push if changed
         run: |
-          python - <<'EOF'
-          import datetime
-          import json
-          import os
-          import re
-          import time
-          import urllib.parse
-          import urllib.request
-
-          KST = datetime.timezone(datetime.timedelta(hours=9))
-          TODAY_KST = datetime.datetime.now(KST).strftime("%Y-%m-%d")
-          API_KEY = os.environ.get("DATA_GO_KR_KEY", "").strip()
-
-          LIST_URL = "https://api.odcloud.kr/api/gov24/v3/serviceList"
-          DETAIL_URL = "https://api.odcloud.kr/api/gov24/v3/serviceDetail"
-          DATA_PATH = "data/benefits.json"
-
-          def clean_text(val) -> str:
-              if val is None:
-                  return ""
-              text = re.sub(r"<[^>]+>", " ", str(val))
-              return re.sub(r"\s+", " ", text).strip()
-
-          def normalize_date(raw) -> str:
-              text = clean_text(raw)
-              if not text or "상시" in text:
-                  return ""
-              m = re.search(r"(20\d{2})[-./]?\s*(\d{1,2})[-./]?\s*(\d{1,2})", text)
-              if not m:
-                  return ""
-              try:
-                  return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
-              except ValueError:
-                  return ""
-
-          def fetch_json(url: str, params: dict, retries: int = 2) -> dict:
-              qs = urllib.parse.urlencode(params)
-              last_err = None
-              for attempt in range(retries + 1):
-                  try:
-                      req = urllib.request.Request(
-                          f"{url}?{qs}",
-                          headers={"User-Agent": "BenefitDiaryBot/1.0"},
-                      )
-                      with urllib.request.urlopen(req, timeout=20) as resp:
-                          return json.loads(resp.read().decode("utf-8"))
-                  except Exception as exc:
-                      last_err = exc
-                      if attempt < retries:
-                          time.sleep(1.5 * (attempt + 1))
-              raise RuntimeError(f"API 요청 실패: {last_err}")
-
-          def extract_matched_detail(d_res: dict, sid: str) -> dict:
-              data = d_res.get("data") if isinstance(d_res, dict) else None
-              candidates = []
-              if isinstance(data, dict):
-                  candidates = [data]
-              elif isinstance(data, list):
-                  candidates = [x for x in data if isinstance(x, dict)]
-              for item in candidates:
-                  item_id = clean_text(item.get("서비스ID") or item.get("sprtId") or item.get("id"))
-                  if item_id == sid:
-                      return item
-              return {}
-
-          def is_amount_mismatched(title: str, summary: str, amount: str) -> bool:
-              blob = f"{title} {summary}".lower()
-              amt = amount.lower()
-              if ("근로장려금" in amt or "부부합산 총 급여액" in amt) and "장려금" not in blob:
-                  return True
-              return False
-
-          os.makedirs("data", exist_ok=True)
-          by_id = {}
-
-          if not API_KEY:
-              raise RuntimeError("DATA_GO_KR_KEY 시크릿이 없습니다.")
-
-          all_rows = []
-          for page in (1, 2, 3):
-              payload = fetch_json(
-                  LIST_URL,
-                  {"serviceKey": API_KEY, "page": page, "perPage": 100, "returnType": "JSON"},
-              )
-              page_rows = payload.get("data") or []
-              if not page_rows:
-                  break
-              all_rows.extend(page_rows)
-              if len(page_rows) < 100:
-                  break
-
-          for row in all_rows:
-              if not isinstance(row, dict):
-                  continue
-              sid = clean_text(row.get("서비스ID") or row.get("sprtId") or row.get("id"))
-              if not sid:
-                  continue
-
-              list_title = clean_text(row.get("서비스명"))
-              list_summary = clean_text(row.get("서비스목적요약"))
-              list_agency = clean_text(row.get("소관기관명")) or "공식 기관"
-              list_category = clean_text(row.get("서비스분야")) or list_agency or "공공혜택"
-              list_url = clean_text(row.get("상세조회URL")) or "https://www.gov.kr"
-
-              detail = {}
-              try:
-                  d_res = fetch_json(
-                      DETAIL_URL,
-                      {"serviceKey": API_KEY, "sprtId": sid, "returnType": "JSON"},
-                      retries=1,
-                  )
-                  detail = extract_matched_detail(d_res, sid)
-              except Exception:
-                  detail = {}
-              time.sleep(0.08)
-
-              title = list_title or clean_text(detail.get("서비스명"))
-              summary = list_summary or clean_text(detail.get("서비스목적요약"))
-              agency = list_agency or clean_text(detail.get("소관기관명")) or "공식 기관"
-              category = list_category or clean_text(detail.get("서비스분야")) or "공공혜택"
-
-              amount = clean_text(detail.get("지원내용")) or "공식 안내 기준"
-              if is_amount_mismatched(title, summary, amount):
-                  amount = "공식 안내 기준"
-
-              target = clean_text(detail.get("지원대상"))
-              excluded = clean_text(detail.get("선정기준"))
-              docs = clean_text(detail.get("구비서류"))
-              how_to_apply = clean_text(detail.get("신청방법"))
-              apply_url = clean_text(detail.get("온라인신청사이트URL")) or list_url or "https://www.gov.kr"
-
-              raw_end = clean_text(row.get("신청기한") or detail.get("신청기한종료일"))
-              end_date = normalize_date(raw_end)
-              status = "archived" if (end_date and end_date < TODAY_KST) else "active"
-
-              by_id[sid] = {
-                  "id": sid,
-                  "title": title,
-                  "category": category,
-                  "agency": agency,
-                  "amount": amount,
-                  "summary": summary,
-                  "target": target,
-                  "excluded": excluded,
-                  "docs": docs,
-                  "how_to_apply": how_to_apply,
-                  "apply_url": apply_url,
-                  "end_date": end_date,
-                  "status": status,
-                  "updated_at": TODAY_KST,
-              }
-
-          out = list(by_id.values())
-          with open(DATA_PATH, "w", encoding="utf-8") as f:
-              json.dump(out, f, ensure_ascii=False, indent=2)
-          EOF
-      - name: Commit if changed
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/benefits.json
-            git commit -m "chore: clean resync $(date -u +'%Y-%m-%d')"
-            git push
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/benefits.json sitemap.xml
+          if git diff --cached --quiet; then
+            echo "변경 사항이 없어 커밋 및 배포를 건너뜁니다."
+            exit 0
           fi
+          git commit -m "chore: auto sync benefits data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+          git push
