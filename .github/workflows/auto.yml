@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip && pip install requests
 
-      - name: Locate and run sync script
+      - name: Run benefits sync
         env:
           PUBLIC_DATA_API_KEY: ${{ secrets.PUBLIC_DATA_API_KEY }}
           PUBLIC_DATA_API_URL: ${{ secrets.PUBLIC_DATA_API_URL }}
@@ -39,18 +39,30 @@ jobs:
           elif [ -f "scripts/sync_benefits.py" ]; then
             python scripts/sync_benefits.py
           else
-            echo "[오류] 저장소에서 sync_benefits.py 파일을 찾을 수 없습니다."
-            ls -la
+            echo "[오류] sync_benefits.py가 없습니다."
             exit 1
           fi
 
-      - name: Commit and push if changed
+      - name: Validate and commit if changed
         run: |
+          python - <<'PY'
+          import json, os, sys
+          path = "data/benefits.json"
+          if not os.path.exists(path):
+              sys.exit(0)
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+          items = data.get("items") if isinstance(data, dict) else data
+          if not isinstance(items, list) or len(items) == 0:
+              print("[보호] benefits.json이 비어 있어 커밋을 중단합니다.")
+              sys.exit(0)
+          PY
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/benefits.json sitemap.xml
+          git add data/benefits.json data/benefits.backup.json sitemap.xml 2>/dev/null || git add data/benefits.json sitemap.xml
           if git diff --cached --quiet; then
-            echo "변경 사항이 없어 커밋 및 배포를 건너뜁니다."
+            echo "변경 사항이 없어 커밋을 건너뜁니다."
             exit 0
           fi
           git commit -m "chore: auto sync benefits data ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
