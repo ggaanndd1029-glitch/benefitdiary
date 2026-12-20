@@ -16,7 +16,6 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="canonical" href="https://benefitdiary.site/" />
 
-  <!-- Open Graph / SNS / 다중 플랫폼 미리보기 -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="혜택다이어리 (BENEFIT DIARY)" />
@@ -27,7 +26,6 @@
   <meta name="twitter:title" content="혜택다이어리 — 공식 검증 혜택·지원금 리포트" />
   <meta name="twitter:description" content="정부·공공기관 및 전남광주통합특별시 지원금, 환급, 바우처 정보를 KST 마감 기준으로 정리한 혜택 디렉터리입니다." />
 
-  <!-- 구조화 데이터 (SEO & GEO) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -120,12 +118,10 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- 상단 스크롤 진행 바 -->
   <div class="fixed top-0 left-0 right-0 h-0.5 bg-slate-200/70 z-50">
     <div id="scroll-progress" class="h-full bg-blue-600 origin-left scale-x-0 transition-transform duration-75"></div>
   </div>
 
-  <!-- 헤더 -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
       <a id="logo-home" href="#top" class="flex items-center gap-2.5 group shrink-0" title="홈으로 이동">
@@ -163,7 +159,6 @@
 
   <main id="top" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
 
-    <!-- 히어로 영역 -->
     <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-8 mb-6 sm:mb-8">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 sm:gap-6">
         <div class="max-w-2xl">
@@ -180,7 +175,6 @@
           </p>
         </div>
 
-        <!-- 요약 지표 -->
         <div class="grid grid-cols-3 gap-2.5 sm:gap-4 shrink-0">
           <div class="rounded-2xl bg-slate-50 border border-slate-200/70 px-3 sm:px-4 py-3 text-center">
             <div class="text-[11px] sm:text-xs font-medium text-slate-500 mb-1">신청 가능</div>
@@ -198,7 +192,6 @@
       </div>
     </section>
 
-    <!-- 맞춤 혜택 간이 필터 -->
     <section class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 mb-6 sm:mb-8 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -246,7 +239,6 @@
       <div id="est-result-bar" class="hidden mt-4 pt-4 border-t border-slate-800 text-xs sm:text-sm text-blue-200"></div>
     </section>
 
-    <!-- 카테고리 / 검색 / 정렬 -->
     <section class="mb-6 space-y-4">
       <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
@@ -255,7 +247,7 @@
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
           </svg>
-          <input id="search-input" type="search" placeholder="제도명, 기관명, 키워드 검색 (예: 천일염, K-패스, 전남광주, 환급)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
+          <input id="search-input" type="search" placeholder="제도명, 기관명, 키워드 검색 (예: K-패스, 근로장려금, 청년월세, 에너지바우처, 소상공인)" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500" />
           <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
         </div>
 
@@ -274,7 +266,6 @@
       </div>
     </section>
 
-    <!-- 카드 목록 -->
     <section>
       <div id="benefits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200/80">
@@ -289,7 +280,6 @@
       </noscript>
     </section>
 
-    <!-- GEO & SEO용 정적 자주 묻는 질문 -->
     <section class="mt-8 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm" aria-label="자주 묻는 질문">
       <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">자주 묻는 질문 (FAQ)</h2>
       <div class="space-y-3 text-sm text-slate-700">
@@ -308,7 +298,6 @@
       </div>
     </section>
 
-    <!-- 쿠팡 파트너스 다이나믹 배너 영역 (모바일 반응형 + 대가성 문구) -->
     <aside id="coupang-partners-slot" class="mt-8 w-full rounded-2xl border border-slate-200 bg-white p-3 sm:p-5 text-center shadow-sm overflow-hidden" aria-label="쿠팡 파트너스 추천 상품">
       <div class="flex items-center justify-between gap-2 mb-2 px-1">
         <span class="text-[10px] font-semibold tracking-wider text-slate-400 uppercase">PARTNERS · RECOMMENDATION</span>
@@ -323,7 +312,6 @@
     </aside>
   </main>
 
-  <!-- 푸터 -->
   <footer class="mt-14 bg-white border-t border-slate-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -342,7 +330,6 @@
     </div>
   </footer>
 
-  <!-- 상세 모달 -->
   <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4">
@@ -361,7 +348,6 @@
     </div>
   </div>
 
-  <!-- 저장함(북마크) 드로어 -->
   <div id="bookmark-modal" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="저장한 혜택">
     <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -372,7 +358,6 @@
     </div>
   </div>
 
-  <!-- 정책 안내 모달 -->
   <div id="policy-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="policy-title">
     <div class="bg-white w-full max-w-lg max-h-[85vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
@@ -383,7 +368,6 @@
     </div>
   </div>
 
-  <!-- 토스트 알림 -->
   <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
 
   <script>
@@ -588,7 +572,7 @@
           region: '전국',
           agency: '국세청 홈택스',
           amount: '가구 유형별 차등 현금 지급',
-          summary: '소득·재산 요건을 충족하는 근로자·사업자·종교인 가구에 실질소득을 지원하는 근로연계형 소득지원 제도입니다.',
+          summary: '일은 하지만 소득이 적어 생활이 어려운 근로자·사업자·종교인 가구에 실질소득을 지원하는 근로연계형 소득지원 제도입니다.',
           target: '소득 및 재산 요건을 충족하는 단독·홑벌이·맞벌이 가구',
           excluded: '대한민국 국적을 보유하지 않은 자(일부 예외), 전문직 사업자 등',
           docs: '국세청 홈택스·손택스 신청 안내문 개별인증번호',
@@ -891,10 +875,7 @@
         var a = String(amount || '').toLowerCase();
         var tg = String(target || '').toLowerCase();
         var otherDomain = (s.indexOf('월세') !== -1 || s.indexOf('어업') !== -1 || s.indexOf('선박') !== -1 || s.indexOf('관세') !== -1 || s.indexOf('심판') !== -1 || s.indexOf('원양') !== -1);
-        if (otherDomain && (t.indexOf('장려금') !== -1 || a.indexOf('부부합산 총 급여액') !== -1 || tg.indexOf('근로장려금') !== -1)) {
-          return true;
-        }
-        return false;
+        return otherDomain && (t.indexOf('장려금') !== -1 || a.indexOf('부부합산 총 급여액') !== -1 || tg.indexOf('근로장려금') !== -1);
       }
 
       function buildDetailedFallback(raw) {
@@ -1090,8 +1071,8 @@
           if (state.hideExpired && st.expired) return false;
           if (state.category !== '전체' && item.category !== state.category) return false;
 
+          var r = item.region || detectRegion(item);
           if (state.estRegion !== 'all') {
-            var r = detectRegion(item);
             if (state.estRegion === '전국') {
               if (r !== '전국') return false;
             } else {
@@ -1102,7 +1083,7 @@
           if (state.estAge !== 'all' && item.ageGroups.indexOf(state.estAge) === -1) return false;
           if (state.estStatus !== 'all' && item.tags.indexOf(state.estStatus) === -1) return false;
           if (!q) return true;
-          var hay = (item.title + ' ' + item.agency + ' ' + item.summary + ' ' + item.category + ' ' + item.amount + ' ' + detectRegion(item)).toLowerCase();
+          var hay = (item.title + ' ' + item.agency + ' ' + item.summary + ' ' + item.category + ' ' + item.amount + ' ' + r).toLowerCase();
           return hay.indexOf(q) !== -1;
         }).sort(function (a, b) {
           if (state.sort === 'popular') {
@@ -1142,6 +1123,7 @@
         var frag = document.createDocumentFragment();
         list.forEach(function (item, idx) {
           var st = getItemStatus(item);
+          var r = item.region || detectRegion(item);
           var bookmarked = state.bookmarks.indexOf(item.id) !== -1;
           var card = el('article', 'benefit-card bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 hover:shadow-md transition-all p-5 flex flex-col justify-between cursor-pointer');
           card.onclick = function () { openDetail(item.id); };
@@ -1153,7 +1135,7 @@
             left.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-bold', '인기 ' + (idx + 1) + '위'));
           }
           left.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold', item.category));
-          left.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold', detectRegion(item)));
+          left.appendChild(el('span', 'px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold', r));
           left.appendChild(el('span', 'px-2 py-0.5 rounded-md text-[11px] font-semibold ' +
             (st.expired ? 'bg-slate-200 text-slate-600' : st.urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'), st.label));
 
@@ -1225,7 +1207,7 @@
         var badges = document.getElementById('detail-badges');
         badges.textContent = '';
         badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold', item.category));
-        badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold', detectRegion(item)));
+        badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold', item.region || detectRegion(item)));
         var st = getItemStatus(item);
         badges.appendChild(el('span', 'px-2.5 py-0.5 rounded-full text-xs font-semibold ' +
           (st.expired ? 'bg-slate-200 text-slate-600' : st.urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'), st.label));
@@ -1522,6 +1504,9 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
           state.search = searchInput.value;
+          if (state.estRegion !== 'all' || state.estAge !== 'all' || state.estStatus !== 'all') {
+            document.getElementById('est-result-bar').textContent = '선택하신 조건에 해당하는 공식 제도 ' + getFiltered().length + '건을 표시하고 있습니다.';
+          }
           renderGrid();
         }, 150);
       };
@@ -1529,6 +1514,9 @@
         searchInput.value = '';
         state.search = '';
         clearBtn.classList.add('hidden');
+        if (state.estRegion !== 'all' || state.estAge !== 'all' || state.estStatus !== 'all') {
+          document.getElementById('est-result-bar').textContent = '선택하신 조건에 해당하는 공식 제도 ' + getFiltered().length + '건을 표시하고 있습니다.';
+        }
         renderGrid();
       };
 
