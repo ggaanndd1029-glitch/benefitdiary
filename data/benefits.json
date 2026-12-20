@@ -1,9 +1,43 @@
 {
-  "updated_at": "2026-12-20 13:17",
+  "updated_at": "2026-12-21 07:34",
   "count": 2502,
   "active_count": 2387,
   "archived_count": 115,
   "items": [
+    {
+      "id": "306000000234",
+      "title": "중랑양원미디어센터 미디어 교육 및 영화 상영",
+      "category": "문화·환경",
+      "agency": "서울특별시 중랑구",
+      "amount": "○ 미디어교육\r\n - 스마트폰을 활용한 생활 속 미디어 활용 교육\r\n - 미디어 리터러시, 미디어 인문학 등의 이론 교육\r\n - 전문적인 영상 제작을 위한 촬영, 편집 등의 기술 교육\r\n - AI 기본 활용 및 콘텐츠 제작 활용 교육\r\n\r\n○ 영화상영\r\n - 주제별로 엄선한 영화 및 구민들의 추천을 받은 작품 상영\r\n - 고전영화, 독립예술영화, 단편영화 등 다양한 장르의 영화 상영\r\n\r\n○ 미디어체험\r\n - 센터 내 스튜디오 등을 활용하여 다양한 미디어 체험 경험 제공",
+      "summary": "미디어 교육 제공과 영화 무료 상영",
+      "target": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생",
+      "how_to_apply": "기타 온라인신청",
+      "end_date": "상시",
+      "deadline": "상시",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
+      "updated_at": "2026-12-21",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
+      "url_type": "direct"
+    },
+    {
+      "id": "365000000390",
+      "title": "임신부 및 배우자 백일해 접종비 지원",
+      "category": "보건·의료",
+      "agency": "대전광역시 중구",
+      "amount": "1. 사업개요\r\n  - 사업기간: 2026. 10. 1.(목) ~ 12. 14.(월) (※ 예산 소진 시 조기 종료)\r\n  - 소급지원: 2026년 1월 1일 이후 접종분부터 소급 적용 가능\r\n  - 지원내용: 백일해(Tdap) 예방접종비 1인당 최대 5만원 지원 (접종자 본인 계좌 입금 / 신청 후 1개월 이내 지급)\r\n  - 지원인원: 총 600명 (선착순 접수)\r\n\r\n 2. 지원대상\r\n  접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자\r\n   (※ 단, 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\r\n\r\n[거주지 기준 안내]\r\n - 임신부가 중구 주민인 경우: 부부 모두 지원 (배우자의 주소지 무관) \r\n - 배우자만 중구 주민인 경우: 중구 거주 배우자 단독 지원\r\n※ 유의사항: 임신부가 타 시·구 주민인 경우, 임신부 본인은 지원이 불가능하며 관할 주소지 보건소로 문의하시기 바랍니다.\r\n\r\n[접종 시기 요건]\r\n임신부: 임신 27주 ~ 36주 이내 접종자\r\n배우자: 임신 27주 ~ 출산 후 2개월 이내 접종자\r\n\r\n\r\n 3. 지원절차\r\n접 종→ 서류제출 / (정부24 혹은 보건소 방문) → 서류심사 및 계좌입금\r\n\r\n4 제출서류\r\n\r\n<공통서류>\r\nㅇ 백일해(Tdap) 예방접종 신청서 및 개인정보 동의서 / 온라인 신청 시, 자동 작성\r\nㅇ 임신 증빙 서류 1부. (임신확인서 또는 출생증명서)\r\nㅇ 진료비 영수증 및 세부내역서 각 1부.\r\nㅇ 주민등록 등본 1부. (발급 1개월 이내, 주민등록 뒷자리 포함)\r\nㅇ 본인 통장 사본 1부. \r\n\r\n<해당자 제출>\r\nㅇ (배우자 대리 신청 시) 위임장 [첨부2] 및 대리인 신분증\r\nㅇ (외국인 포함 가구의 경우)\r\n  - 외국인 등록증 사본 1부.\r\n  - 대한민국 국적 배우자의 가족관계증명서 1부. (국적 및 부부관계 확인용)  \r\nㅇ (사실혼 관계의 경우) \r\n  - 동일 거주지 1년 이상 동거 기록이 확인되는 주민등록등본 1부.\r\n  - 또는 사실혼 확인보증서 1부. [첨부2]\r\n\r\n대전광역시 중구보건소 예방접종실 문의(042-288-8100)",
+      "summary": "백일해 접종비 지원",
+      "target": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자\r\n   (※ 단, 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\r\n\r\n[거주지 기준 안내]\r\n - 임신부가 중구 주민인 경우: 부부 모두 지원 (배우자의 주소지 무관) \r\n - 배우자만 중구 주민인 경우: 중구 거주 배우자 단독 지원\r\n※ 유의사항: 임신부가 타 시·구 주민인 경우, 임신부 본인은 지원이 불가능하며 관할 주소지 보건소로 문의하시기 바랍니다.\r\n\r\n[접종 시기 요건]\r\n임신부: 임신 27주 ~ 36주 이내 접종자\r\n배우자: 임신 27주 ~ 출산 후 2개월 이내 접종자",
+      "how_to_apply": "방문신청",
+      "end_date": "상시",
+      "deadline": "상시",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151817&bnefType=all&svcId=365000000390",
+      "updated_at": "2026-12-21",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151817&bnefType=all&svcId=365000000390",
+      "url_type": "direct"
+    },
     {
       "id": "k-pass",
       "title": "K-패스 대중교통비 환급",
@@ -16033,23 +16067,6 @@
       "updated_at": "2026-12-20",
       "status": "active",
       "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
-      "url_type": "direct"
-    },
-    {
-      "id": "306000000234",
-      "title": "중랑양원미디어센터 미디어 교육 및 영화 상영",
-      "category": "문화·환경",
-      "agency": "서울특별시 중랑구",
-      "amount": "○ 미디어교육\r\n - 스마트폰을 활용한 생활 속 미디어 활용 교육\r\n - 미디어 리터러시, 미디어 인문학 등의 이론교육\r\n - 전문적인 영상 제작을 위한 촬영, 편집 등의 기술 교육\r\n\r\n○ 영화상영\r\n - 주제별로 엄선한 영화 및 구민들의 추천을 받은 작품 상영\r\n - 고전영화, 독립예술영화, 단편영화 등 다양한 장르의 영화 상영\r\n\r\n○ 미디어체험\r\n - 센터 내 스튜디오 등을 활용하여 다양한 미디어 체험 경험 제공",
-      "summary": "미디어 교육 제공과 영화 무료 상영",
-      "target": "중랑구에 거주하거나, 중랑구에 소재한 직장에 다니는 직장인 또는 중랑구에 소재한 학교에 다니는 학생",
-      "how_to_apply": "기타 온라인신청",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153023&bnefType=all&svcId=306000000234",
       "url_type": "direct"
     },
     {
@@ -34427,23 +34444,6 @@
       "updated_at": "2026-12-20",
       "status": "active",
       "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006307&bnefType=all&svcId=365000000106",
-      "url_type": "direct"
-    },
-    {
-      "id": "365000000390",
-      "title": "임신부 및 배우자 백일해 접종비 지원",
-      "category": "보건·의료",
-      "agency": "대전광역시 중구",
-      "amount": "1. 사업개요\r\n  - 사업기간: 2026. 10. 1.(목) ~ 12. 14.(월) (※ 예산 소진 시 조기 종료)\r\n  - 소급지원: 2026년 1월 1일 이후 접종분부터 소급 적용 가능\r\n  - 지원내용: 백일해(Tdap) 예방접종비 1인당 최대 5만원 지원 (접종자 본인 계좌 입금 / 신청 후 1개월 이내 지급)\r\n  - 지원인원: 총 600명 (선착순 접수)\r\n\r\n 2. 지원대상\r\n  접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자\r\n   (※ 단, 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\r\n\r\n[거주지 기준 안내]\r\n - 임신부가 중구 주민인 경우: 부부 모두 지원 (배우자의 주소지 무관) \r\n - 배우자만 중구 주민인 경우: 중구 거주 배우자 단독 지원\r\n※ 유의사항: 임신부가 타 시·구 주민인 경우, 임신부 본인은 지원이 불가능하며 관할 주소지 보건소로 문의하시기 바랍니다.\r\n\r\n[접종 시기 요건]\r\n임신부: 임신 27주 ~ 36주 이내 접종자\r\n배우자: 임신 27주 ~ 출산 후 2개월 이내 접종자\r\n\r\n\r\n 3. 지원절차\r\n접 종→ 서류제출 / (정부24 혹은 보건소 방문) → 서류심사 및 계좌입금\r\n\r\n4 제출서류\r\n\r\n<공통서류>\r\nㅇ 백일해(Tdap) 예방접종 신청서 및 개인정보 동의서 / 온라인 신청 시, 자동 작성\r\nㅇ 임신 증빙 서류 1부. (임신확인서 또는 출생증명서)\r\nㅇ 진료비 영수증 및 세부내역서 각 1부.\r\nㅇ 주민등록 등본 1부. (발급 1개월 이내, 주민등록 뒷자리 포함)\r\nㅇ 본인 통장 사본 1부. \r\n\r\n<해당자 제출>\r\nㅇ (배우자 대리 신청 시) 위임장 [첨부2] 및 대리인 신분증\r\nㅇ (외국인 포함 가구의 경우)\r\n  - 외국인 등록증 사본 1부.\r\n  - 대한민국 국적 배우자의 가족관계증명서 1부. (국적 및 부부관계 확인용)  \r\nㅇ (사실혼 관계의 경우) \r\n  - 동일 거주지 1년 이상 동거 기록이 확인되는 주민등록등본 1부.\r\n  - 또는 사실혼 확인보증서 1부. [첨부2]\r\n\r\n대전광역시 중구보건소 예방접종실 문의(042-288-8100)",
-      "summary": "백일해 접종비 지원",
-      "target": "접종일 및 신청일 기준, 대전광역시 중구에 주민등록을 둔 임신부 및 배우자\r\n   (※ 단, 부부 중 최소 1명은 대한민국 국적 소지자여야 함)\r\n\r\n[거주지 기준 안내]\r\n - 임신부가 중구 주민인 경우: 부부 모두 지원 (배우자의 주소지 무관) \r\n - 배우자만 중구 주민인 경우: 중구 거주 배우자 단독 지원\r\n※ 유의사항: 임신부가 타 시·구 주민인 경우, 임신부 본인은 지원이 불가능하며 관할 주소지 보건소로 문의하시기 바랍니다.\r\n\r\n[접종 시기 요건]\r\n임신부: 임신 27주 ~ 36주 이내 접종자\r\n배우자: 임신 27주 ~ 출산 후 2개월 이내 접종자",
-      "how_to_apply": "정부24온라인신청||방문신청",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151817&bnefType=all&svcId=365000000390",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2151817&bnefType=all&svcId=365000000390",
       "url_type": "direct"
     },
     {
