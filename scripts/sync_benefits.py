@@ -20,6 +20,17 @@ DETAIL_ENDPOINTS = [
     "https://api.odcloud.kr/api/gov24/v1/serviceDetail",
 ]
 
+ALLOWED_FALLBACK_URLS = {
+    "해양수산부": "https://www.mof.go.kr",
+    "국세청": "https://www.hometax.go.kr",
+    "고용노동부": "https://www.work24.go.kr",
+    "중소벤처기업부": "https://www.bizinfo.go.kr",
+    "보건복지부": "https://www.bokjiro.go.kr",
+    "국토교통부": "https://www.molit.go.kr",
+    "행정안전부": "https://www.mois.go.kr",
+}
+DEFAULT_PORTAL_URL = "https://www.gov.kr/portal/rcvfvrSvc/main"
+
 BOOTSTRAP_SEED = [
     {
         "id": "k-pass",
@@ -80,6 +91,27 @@ def parse_end_date(value: str) -> str:
     return "상시"
 
 
+def normalize_apply_url(raw_url: str, agency: str = "", title: str = "") -> str:
+    u = str(raw_url or "").strip()
+    if u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
+        u = ""
+    elif u and not u.startswith(("http://", "https://")):
+        u = "https://" + u.lstrip("/")
+
+    if u:
+        return u
+
+    agency_text = str(agency or "")
+    for key, fallback in ALLOWED_FALLBACK_URLS.items():
+        if key in agency_text:
+            return fallback
+
+    title_text = str(title or "")
+    if "보조금" in title_text or "혜택" in title_text:
+        return DEFAULT_PORTAL_URL
+    return DEFAULT_PORTAL_URL
+
+
 def load_items(path: str) -> tuple[list[dict], str]:
     if not os.path.exists(path):
         return [], ""
@@ -101,7 +133,7 @@ def load_items(path: str) -> tuple[list[dict], str]:
 def call_odcloud(url: str, raw_key: str, params: dict) -> dict | None:
     headers = {
         "Accept": "application/json",
-        "User-Agent": "BenefitDiaryAutoSync/3.0 (+https://benefitdiary.site)",
+        "User-Agent": "BenefitDiaryAutoSync/3.1 (+https://benefitdiary.site)",
     }
     decoded = unquote(raw_key.strip())
     encoded = quote(decoded, safe="")
@@ -145,7 +177,8 @@ def normalize_row(row: dict, today: str) -> dict | None:
     summary = str(row.get("서비스목적요약") or row.get("svcDtlCn") or row.get("summary") or amount).strip()
     target = str(row.get("지원대상") or row.get("tgtrDtlCn") or row.get("target") or "").strip()
     how_to_apply = str(row.get("신청방법") or row.get("aplyMtdCn") or row.get("how_to_apply") or "").strip()
-    apply_url = str(row.get("온라인신청사이트URL") or row.get("aplyUrlAddr") or row.get("apply_url") or "").strip()
+    raw_apply_url = str(row.get("온라인신청사이트URL") or row.get("aplyUrlAddr") or row.get("apply_url") or "").strip()
+    apply_url = normalize_apply_url(raw_apply_url, agency=agency, title=title)
     deadline_raw = str(row.get("신청기한") or row.get("end_date") or row.get("deadline") or "상시").strip()
     end_date = parse_end_date(deadline_raw)
 
@@ -203,7 +236,11 @@ def enrich_details_for_new_items(api_key: str, targets: list[dict], limit: int =
         return
     detail_url = None
     for url in DETAIL_ENDPOINTS:
-        test = call_odcloud(url, api_key, {"page": 1, "perPage": 1, "returnType": "JSON", "cond[SVC_ID::EQ]": targets[0]["id"]})
+        test = call_odcloud(
+            url,
+            api_key,
+            {"page": 1, "perPage": 1, "returnType": "JSON", "cond[SVC_ID::EQ]": targets[0]["id"]},
+        )
         if test is not None:
             detail_url = url
             break
@@ -212,7 +249,11 @@ def enrich_details_for_new_items(api_key: str, targets: list[dict], limit: int =
 
     for item in targets[:limit]:
         svc_id = item["id"]
-        payload = call_odcloud(detail_url, api_key, {"page": 1, "perPage": 1, "returnType": "JSON", "cond[SVC_ID::EQ]": svc_id})
+        payload = call_odcloud(
+            detail_url,
+            api_key,
+            {"page": 1, "perPage": 1, "returnType": "JSON", "cond[SVC_ID::EQ]": svc_id},
+        )
         rows = (payload or {}).get("data") or []
         if not rows or not isinstance(rows[0], dict):
             continue
@@ -226,8 +267,12 @@ def enrich_details_for_new_items(api_key: str, targets: list[dict], limit: int =
         if how and not item.get("how_to_apply"):
             item["how_to_apply"] = how
         url_val = str(d.get("온라인신청사이트URL") or d.get("aplyUrlAddr") or "").strip()
-        if url_val and not item.get("apply_url"):
-            item["apply_url"] = url_val
+        if url_val:
+            item["apply_url"] = normalize_apply_url(
+                url_val,
+                agency=item.get("agency", ""),
+                title=item.get("title", ""),
+            )
         time.sleep(0.08)
 
 
@@ -269,7 +314,13 @@ def main() -> None:
     for item in existing_items:
         key = str(item.get("id", "")).strip()
         if key:
-            by_id[key] = item
+            fixed = dict(item)
+            fixed["apply_url"] = normalize_apply_url(
+                fixed.get("apply_url") or fixed.get("applyUrl") or "",
+                agency=fixed.get("agency", ""),
+                title=fixed.get("title", ""),
+            )
+            by_id[key] = fixed
 
     prev_count = len(by_id)
     api_key = os.environ.get("PUBLIC_DATA_API_KEY", "").strip()
@@ -281,7 +332,6 @@ def main() -> None:
     added_items: list[dict] = []
     changed_count = 0
 
-    # API가 비어 있거나 기존 대비 급락(10% 미만)이면 기존 글 보호
     suspicious_drop = prev_count >= 20 and fetched_count < max(1, prev_count // 10)
     if fetched_items and not suspicious_drop:
         for item in fetched_items:
@@ -319,25 +369,26 @@ def main() -> None:
 
     active_count = 0
     archived_count = 0
-    merged_list = list(by_id.values())
+    active_items: list[dict] = []
+    archived_items: list[dict] = []
 
-    for item in merged_list:
+    for item in by_id.values():
         if is_expired(item, today):
             if item.get("status") != "archived":
                 changed_count += 1
             item["status"] = "archived"
             archived_count += 1
+            archived_items.append(item)
         else:
             if item.get("status") == "archived":
                 changed_count += 1
             item["status"] = "active"
             active_count += 1
+            active_items.append(item)
 
-    merged_list.sort(
-        key=lambda x: (x.get("status") == "archived", str(x.get("updated_at", ""))),
-    )
-    merged_list.sort(key=lambda x: (x.get("status") == "archived",))
-    merged_list.sort(key=lambda x: str(x.get("updated_at", "")), reverse=True)
+    active_items.sort(key=lambda x: str(x.get("updated_at", "")), reverse=True)
+    archived_items.sort(key=lambda x: str(x.get("updated_at", "")), reverse=True)
+    merged_list = active_items + archived_items
 
     effective_updated = now_label if (changed_count > 0 or not prev_updated) else prev_updated
 
