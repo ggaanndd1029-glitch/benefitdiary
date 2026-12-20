@@ -48,6 +48,7 @@ BOOTSTRAP_SEED = [
         "id": "k-pass",
         "title": "K-패스 대중교통비 환급",
         "category": "교통·환급",
+        "region": "전국",
         "agency": "국토교통부 대도시권광역교통위원회",
         "amount": "월 이용액의 20~53% 환급",
         "summary": "월 15회 이상 정기적으로 대중교통을 이용할 경우 다음 달 이용 금액의 일정 비율을 환급받는 제도입니다.",
@@ -65,6 +66,7 @@ BOOTSTRAP_SEED = [
         "id": "eitc",
         "title": "근로·자녀장려금",
         "category": "세금·환급",
+        "region": "전국",
         "agency": "국세청 홈택스",
         "amount": "가구 유형별 차등 현금 지급",
         "summary": "소득·재산 요건을 충족하는 근로·사업·종교인 가구에 실질소득을 지원하는 제도입니다.",
@@ -103,9 +105,7 @@ def is_generic_portal(url: str) -> bool:
 
 def clean_url(raw: str) -> str:
     u = str(raw or "").strip()
-    if not u:
-        return ""
-    if u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
+    if not u or u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
         return ""
     u = re.split(r"[\s,;]+", u)[0].strip()
     if not u.startswith(("http://", "https://")):
@@ -125,7 +125,6 @@ def extract_url_from_dict(row: dict) -> str:
             cleaned = clean_url(val)
             if cleaned and not is_generic_portal(cleaned):
                 return cleaned
-    # 응답 값 안에 숨어 있는 http(s) 공고 URL 추출
     for val in row.values():
         if isinstance(val, str) and ("http://" in val or "https://" in val):
             m = re.search(r"https?://[^\s\"'<>]+", val)
@@ -137,17 +136,14 @@ def extract_url_from_dict(row: dict) -> str:
 
 
 def resolve_notice_link(raw_url: str, title: str, agency: str, existing_url: str = "") -> tuple[str, str]:
-    # 1) API가 준 실제 공고/상세 URL 최우선
     cand_new = clean_url(raw_url)
     if cand_new and not is_generic_portal(cand_new):
         return cand_new, "direct"
 
-    # 2) 기존에 저장된 직접 공고 URL 보존
     cand_old = clean_url(existing_url)
     if cand_old and not is_generic_portal(cand_old) and "google.com/search" not in cand_old:
         return cand_old, "direct"
 
-    # 3) 직접 URL이 아예 없을 때만 공고 검색 링크 (혜택알리미 강제 이동 차단)
     return build_notice_search_url(title, agency), "search"
 
 
@@ -190,7 +186,7 @@ def load_items(path: str) -> tuple[list[dict], str]:
 def call_odcloud(url: str, raw_key: str, params: dict) -> dict | None:
     headers = {
         "Accept": "application/json",
-        "User-Agent": "BenefitDiaryAutoSync/5.0 (+https://benefitdiary.site)",
+        "User-Agent": "BenefitDiaryAutoSync/6.0 (+https://benefitdiary.site)",
     }
     decoded = unquote(raw_key.strip())
     encoded = quote(decoded, safe="")
@@ -216,9 +212,9 @@ def call_odcloud(url: str, raw_key: str, params: dict) -> dict | None:
 
 
 def normalize_row(row: dict, today: str) -> dict | None:
-    svc_id = str(
+    svc_id = re.sub(r"\s+", "", str(
         row.get("서비스ID") or row.get("svcId") or row.get("SVC_ID") or row.get("id") or ""
-    ).strip()
+    ))
     title = str(
         row.get("서비스명") or row.get("svcNm") or row.get("SVC_NM") or row.get("title") or ""
     ).strip()
@@ -287,7 +283,7 @@ def fetch_service_list(api_key: str, custom_url: str, today: str) -> list[dict]:
     return []
 
 
-def enrich_details(api_key: str, targets: list[dict], limit: int = 150) -> None:
+def enrich_details(api_key: str, targets: list[dict], limit: int = 120) -> None:
     if not targets or not api_key:
         return
     detail_url = None
@@ -366,10 +362,11 @@ def main() -> None:
 
     by_id: dict[str, dict] = {}
     for item in existing_items:
-        key = str(item.get("id", "")).strip()
+        key = re.sub(r"\s+", "", str(item.get("id", "")))
         if not key:
             continue
         fixed = dict(item)
+        fixed["id"] = key
         notice_url, url_type = resolve_notice_link(
             extract_url_from_dict(fixed),
             title=fixed.get("title", ""),
@@ -379,6 +376,9 @@ def main() -> None:
         fixed["apply_url"] = notice_url
         fixed["notice_url"] = notice_url
         fixed["url_type"] = url_type
+        end_val = parse_end_date(str(fixed.get("end_date") or fixed.get("deadline") or "상시"))
+        fixed["end_date"] = end_val
+        fixed["deadline"] = end_val
         by_id[key] = fixed
 
     prev_count = len(by_id)
@@ -435,11 +435,14 @@ def main() -> None:
                     changed_count += 1
                 by_id[key] = merged
 
-        # 직접 공고 URL이 없는 항목은 상세 API에서 한 번 더 보강
-        non_direct = [it for it in by_id.values() if it.get("url_type") != "direct"]
-        targets = added_items + [t for t in non_direct if t not in added_items]
+        seen_target_ids = {t["id"] for t in added_items}
+        targets = list(added_items)
+        for it in by_id.values():
+            if it.get("url_type") != "direct" and it["id"] not in seen_target_ids:
+                targets.append(it)
+                seen_target_ids.add(it["id"])
         if targets:
-            enrich_details(api_key, targets, limit=150)
+            enrich_details(api_key, targets, limit=120)
     else:
         print(f"[보호] API={fetched_count}건, 기존={prev_count}건 -> 기존 데이터 유지")
 
