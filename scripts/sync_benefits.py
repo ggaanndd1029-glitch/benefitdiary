@@ -20,7 +20,6 @@ DETAIL_ENDPOINTS = [
     "https://api.odcloud.kr/api/gov24/v1/serviceDetail",
 ]
 
-# 1순위: 혜택명/제도 키워드별 전용 공식 사이트
 KEYWORD_URLS = [
     (("k-패스", "대중교통", "알뜰교통"), "https://korea-pass.kr"),
     (("근로장려금", "자녀장려금", "홈택스", "세금환급"), "https://www.hometax.go.kr"),
@@ -33,7 +32,6 @@ KEYWORD_URLS = [
     (("정부24", "주민등록", "등본"), "https://www.gov.kr"),
 ]
 
-# 2순위: 소관기관별 공식 누리집
 AGENCY_URLS = {
     "해양수산부": "https://www.mof.go.kr",
     "국세청": "https://www.hometax.go.kr",
@@ -47,7 +45,6 @@ AGENCY_URLS = {
     "금융위원회": "https://www.fsc.go.kr",
 }
 
-# 3순위: 최후 폴백
 DEFAULT_PORTAL_URL = "https://www.gov.kr/portal/rcvfvrSvc/main"
 
 URL_FIELD_CANDIDATES = (
@@ -126,7 +123,6 @@ def clean_raw_url(raw_url: str) -> str:
         return ""
     if u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
         return ""
-    # 여러 URL이 공백/쉼표로 붙어 있으면 첫 번째만 추출
     u = re.split(r"[\s,;]+", u)[0].strip()
     if not u.startswith(("http://", "https://")):
         u = "https://" + u.lstrip("/")
@@ -149,20 +145,15 @@ def resolve_apply_url(raw_url: str, agency: str = "", title: str = "", existing_
     cleaned_new = clean_raw_url(raw_url)
     cleaned_existing = clean_raw_url(existing_url)
 
-    # 1) 새로 들어온 유효한 개별 링크가 있고 범용 정부24 메인보다 구체적이면 채택
     if cleaned_new and not is_generic_portal_url(cleaned_new):
         return cleaned_new
-
-    # 2) 기존에 저장된 구체적 링크가 있으면 보존
     if cleaned_existing and not is_generic_portal_url(cleaned_existing):
         return cleaned_existing
 
-    # 3) 혜택/기관 전용 공식 누리집 추론
     inferred = infer_specific_url(agency=agency, title=title)
     if inferred != DEFAULT_PORTAL_URL:
         return inferred
 
-    # 4) 그 외 유효한 URL 또는 정부24 폴백
     return cleaned_new or cleaned_existing or DEFAULT_PORTAL_URL
 
 
@@ -454,7 +445,6 @@ def main() -> None:
                     changed_count += 1
                 by_id[key] = merged
 
-        # 정부24 폴백으로 남은 항목은 상세 API에서 실제 신청 URL 보강 시도
         fallback_targets = [
             it for it in by_id.values()
             if is_generic_portal_url(it.get("apply_url", ""))
