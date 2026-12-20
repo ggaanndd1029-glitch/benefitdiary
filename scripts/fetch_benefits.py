@@ -1,188 +1,258 @@
-import datetime
 import json
 import os
 import re
 import time
-import urllib.parse
-import urllib.request
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote_plus
+import requests
 
-KST = datetime.timezone(datetime.timedelta(hours=9))
-TODAY_KST = datetime.datetime.now(KST).strftime("%Y-%m-%d")
-API_KEY = os.environ.get("DATA_GO_KR_KEY", "").strip()
-
-LIST_URL = "https://api.odcloud.kr/api/gov24/v3/serviceList"
-DETAIL_URL = "https://api.odcloud.kr/api/gov24/v3/serviceDetail"
+KST = timezone(timedelta(hours=9))
 DATA_PATH = "data/benefits.json"
+SITEMAP_PATH = "sitemap.xml"
+
+# 기본 공공데이터포털 엔드포인트 (필요 시 Secrets의 PUBLIC_DATA_API_URL로 오버라이드)
+DEFAULT_API_URL = "https://api.odcloud.kr/api/gov24/v3/serviceList"
 
 
-def fetch_json(url: str, params: dict, retries: int = 2) -> dict:
-    query = urllib.parse.urlencode(params)
-    full_url = f"{url}?{query}"
-    last_err = None
-    for attempt in range(retries + 1):
+def today_kst() -> str:
+    return datetime.now(KST).strftime("%Y-%m-%d")
+
+
+def now_kst_label() -> str:
+    return datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+
+
+def parse_ymd(value: str) -> str:
+    if not value:
+        return ""
+    digits = re.sub(r"[^\d]", "", str(value))
+    if len(digits) >= 8:
+        cand = f"{digits[0:4]}-{digits[4:6]}-{digits[6:8]}"
         try:
-            req = urllib.request.Request(full_url, headers={"User-Agent": "BenefitDiaryBot/1.0"})
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except Exception as exc:
-            last_err = exc
-            if attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(f"API 요청 실패: {last_err}")
-
-
-def clean_text(val) -> str:
-    if val is None:
-        return ""
-    text = re.sub(r"<[^>]+>", " ", str(val))
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def normalize_date(raw) -> str:
-    text = clean_text(raw)
-    if not text or "상시" in text:
-        return ""
-    m = re.search(r"(20\d{2})[-./]?\s*(\d{1,2})[-./]?\s*(\d{1,2})", text)
-    if not m:
-        return ""
-    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-    try:
-        return datetime.date(y, mo, d).isoformat()
-    except ValueError:
-        return ""
-
-
-def load_existing_map(path: str) -> dict:
-    if not os.path.exists(path):
-        return {}
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            rows = json.load(f)
-        if not isinstance(rows, list):
-            return {}
-        return {str(r.get("id", "")).strip(): r for r in rows if r.get("id")}
-    except Exception:
-        return {}
-
-
-def build_fallback_details(title: str, agency: str, summary: str) -> dict:
-    blob = f"{title} {agency} {summary}".lower()
-    if any(k in blob for k in ("장려금", "국세청", "환급", "세액")):
-        return {
-            "target": "소득·재산 요건을 충족하는 근로자·사업자·종교인 가구 등 공고 기준 대상자",
-            "excluded": "국적·소득·재산 기준 초과자, 전문직 사업자 등 기관 제외 기준 해당자",
-            "docs": "본인인증 수단(또는 개별인증번호), 환급 계좌번호, 소득·재산 증빙(필요 시)",
-            "how_to_apply": "1) 국세청 홈택스·손택스 또는 공식 누리집 접속 → 2) 자격·안내문 확인 → 3) 계좌 등록 후 신청 제출",
-        }
-    if any(k in blob for k in ("월세", "주거", "보증", "주택금융", "전세")):
-        return {
-            "target": "무주택 세대주·청년·임차인 중 보증금·월세 및 소득 기준 충족자",
-            "excluded": "주택 소유자, 중복 주거지원 수혜자, 연체·보증한도 초과자",
-            "docs": "임대차계약서, 월세/보증금 이체내역, 주민등록등본, 가족관계증명서, 소득증빙",
-            "how_to_apply": "1) 취급 은행·공식 누리집에서 한도 조회 → 2) 계약·소득 서류 제출 → 3) 심사 후 보증·지원 실행",
-        }
-    if any(k in blob for k in ("어업", "수산", "해양", "선박")):
-        return {
-            "target": "어업경영체 등록 어업인·어선 소유자 등 해당 사업 공고 요건 충족자",
-            "excluded": "허가·영업 정지 처분 중인 자, 세금 체납자, 동일 장비 중복 보조 수혜자",
-            "docs": "어업경영체 등록확인서, 어선/허가 증빙, 견적서, 통장사본, 완납증명서",
-            "how_to_apply": "1) 관할 시·군·구 또는 수협 공고 확인 → 2) 서류·견적서 접수 → 3) 선정 후 이행 정산",
-        }
-    return {
-        "target": f"{agency or '소관 기관'} 공고의 지원 요건을 충족하는 대상자",
-        "excluded": "중복 수혜 제한, 자격 미달, 예산 소진 이후 접수 건",
-        "docs": "본인인증 수단, 신분증, 신청서 및 사업별 증빙 서류",
-        "how_to_apply": "1) 공식 누리집에서 공고·기한 확인 → 2) 온라인 또는 관할 기관 접수 → 3) 심사 후 지급",
-    }
-
-
-def pick_first(detail: dict, row: dict, keys: list) -> str:
-    for src in (detail, row):
-        if not isinstance(src, dict):
-            continue
-        for k in keys:
-            val = clean_text(src.get(k))
-            if val:
-                return val
+            datetime.strptime(cand, "%Y-%m-%d")
+            return cand
+        except ValueError:
+            return ""
     return ""
 
 
-def main():
-    if not API_KEY:
-        raise RuntimeError("DATA_GO_KR_KEY 시크릿이 설정되지 않았습니다.")
+def load_existing() -> tuple[list[dict], str]:
+    if not os.path.exists(DATA_PATH):
+        return [], ""
+    try:
+        with open(DATA_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if isinstance(raw, list):
+            return [x for x in raw if isinstance(x, dict)], ""
+        if isinstance(raw, dict):
+            prev_updated = str(raw.get("updated_at") or "").strip()
+            items = raw.get("items")
+            if isinstance(items, list):
+                return [x for x in items if isinstance(x, dict)], prev_updated
+    except Exception as exc:
+        print(f"[경고] 기존 benefits.json 로드 실패: {exc}")
+    return [], ""
 
-    existing_map = load_existing_map(DATA_PATH)
-    list_res = fetch_json(
-        LIST_URL,
-        {"serviceKey": API_KEY, "page": 1, "perPage": 300, "returnType": "JSON"},
-    )
-    rows = list_res.get("data") or []
-    merged_out = []
 
-    for row in rows:
-        svc_id = pick_first({}, row, ["서비스ID", "sprtId", "id"])
-        if not svc_id:
-            continue
-
-        prev = existing_map.get(svc_id, {})
-        detail = {}
+def request_with_retry(url: str, params: dict, timeout: int = 20, retries: int = 3) -> dict | None:
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "BenefitDiaryBot/1.0 (+https://benefitdiary.site)",
+    }
+    for attempt in range(1, retries + 1):
         try:
-            d_res = fetch_json(DETAIL_URL, {"serviceKey": API_KEY, "sprtId": svc_id, "returnType": "JSON"})
-            if isinstance(d_res.get("data"), dict):
-                detail = d_res["data"]
-            elif isinstance(d_res.get("data"), list) and d_res["data"]:
-                detail = d_res["data"][0]
-        except Exception:
-            detail = {}
-        time.sleep(0.15)
+            resp = requests.get(url, params=params, headers=headers, timeout=timeout)
+            if resp.status_code in (429, 500, 502, 503, 504):
+                raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
+            resp.raise_for_status()
+            data = resp.json()
+            if isinstance(data, dict):
+                return data
+        except Exception as exc:
+            print(f"[재시도 {attempt}/{retries}] API 요청 실패: {exc}")
+            if attempt < retries:
+                time.sleep(2 ** attempt)
+    return None
 
-        title = pick_first(detail, row, ["서비스명", "title"]) or clean_text(prev.get("title"))
-        agency = pick_first(detail, row, ["소관기관명", "agency"]) or clean_text(prev.get("agency")) or "공식 기관"
-        category = pick_first(detail, row, ["서비스분야", "소관기관명", "category"]) or clean_text(prev.get("category")) or agency
-        summary = pick_first(detail, row, ["서비스목적요약", "summary"]) or clean_text(prev.get("summary"))
-        amount = pick_first(detail, row, ["지원내용", "amount"]) or clean_text(prev.get("amount")) or "공식 안내 기준"
 
-        raw_end = pick_first(detail, row, ["신청기한종료일", "신청기한", "end_date"])
-        end_date = normalize_date(raw_end) or clean_text(prev.get("end_date"))
-        status = "expired" if (end_date and end_date < TODAY_KST) else "active"
+def normalize_api_row(row: dict, today: str) -> dict | None:
+    raw_id = str(
+        row.get("서비스ID")
+        or row.get("svcId")
+        or row.get("id")
+        or ""
+    ).strip()
+    title = str(
+        row.get("서비스명")
+        or row.get("svcNm")
+        or row.get("title")
+        or ""
+    ).strip()
+    if not raw_id or not title:
+        return None
 
-        fallback = build_fallback_details(title, agency, summary)
-        target = pick_first(detail, row, ["지원대상", "target"]) or clean_text(prev.get("target")) or fallback["target"]
-        excluded = pick_first(detail, row, ["선정기준", "excluded"]) or clean_text(prev.get("excluded")) or fallback["excluded"]
-        docs = pick_first(detail, row, ["구비서류", "docs"]) or clean_text(prev.get("docs")) or fallback["docs"]
-        how_to_apply = (
-            pick_first(detail, row, ["신청방법", "how_to_apply"])
-            or clean_text(prev.get("how_to_apply"))
-            or fallback["how_to_apply"]
-        )
-        apply_url = (
-            pick_first(detail, row, ["온라인신청사이트URL", "상세조회URL", "apply_url"])
-            or clean_text(prev.get("apply_url"))
-        )
+    agency = str(row.get("소관기관명") or row.get("jurMnofNm") or row.get("agency") or "공식 기관").strip()
+    category = str(row.get("서비스분야") or row.get("srvTarNm") or row.get("category") or "공공혜택").strip()
+    amount = str(row.get("지원내용") or row.get("alwServCn") or row.get("amount") or "공식 안내 기준 지원").strip()
+    summary = str(row.get("서비스목적요약") or row.get("svcDtlCn") or row.get("summary") or amount).strip()
+    target = str(row.get("지원대상") or row.get("tgtrDtlCn") or row.get("target") or "").strip()
+    how_to_apply = str(row.get("신청방법") or row.get("aplyMtdCn") or row.get("how_to_apply") or "").strip()
+    apply_url = str(row.get("온라인신청사이트URL") or row.get("aplyUrlAddr") or row.get("apply_url") or "").strip()
+    deadline_raw = str(row.get("신청기한") or row.get("end_date") or row.get("deadline") or "상시").strip()
+    end_date = parse_ymd(deadline_raw) or ("상시" if "상시" in deadline_raw or not deadline_raw else deadline_raw)
 
-        merged_out.append({
-            "id": svc_id,
-            "title": title,
-            "category": category,
-            "agency": agency,
-            "amount": amount,
-            "summary": summary,
-            "target": target,
-            "excluded": excluded,
-            "docs": docs,
-            "how_to_apply": how_to_apply,
-            "apply_url": apply_url,
-            "end_date": end_date,
-            "status": status,
-            "updated_at": TODAY_KST,
-        })
+    return {
+        "id": raw_id,
+        "title": title,
+        "category": category,
+        "agency": agency,
+        "amount": amount,
+        "summary": summary,
+        "target": target,
+        "how_to_apply": how_to_apply,
+        "end_date": end_date,
+        "deadline": end_date,
+        "apply_url": apply_url,
+        "updated_at": today,
+        "status": "active",
+    }
 
-    # 만료 항목을 JSON 파일 자체에서 빼고 싶다면 아래 주석을 해제하세요.
-    # merged_out = [item for item in merged_out if item["status"] != "expired"]
+
+def fetch_latest_from_api(today: str) -> list[dict]:
+    api_key = os.environ.get("PUBLIC_DATA_API_KEY", "").strip()
+    api_url = os.environ.get("PUBLIC_DATA_API_URL", DEFAULT_API_URL).strip() or DEFAULT_API_URL
+    if not api_key:
+        print("[경고] PUBLIC_DATA_API_KEY 시크릿이 비어 있습니다.")
+        return []
+
+    collected: list[dict] = []
+    per_page = 500
+    max_pages = 5
+
+    for page in range(1, max_pages + 1):
+        params = {
+            "serviceKey": api_key,
+            "page": page,
+            "perPage": per_page,
+            "returnType": "JSON",
+        }
+        payload = request_with_retry(api_url, params=params)
+        if not payload:
+            # 1페이지부터 실패한 경우 재시도용 인코딩 키 폴백
+            if page == 1 and "%" not in api_key:
+                fallback_url = f"{api_url}?page=1&perPage={per_page}&returnType=JSON&serviceKey={quote_plus(api_key)}"
+                try:
+                    r = requests.get(fallback_url, timeout=20)
+                    r.raise_for_status()
+                    payload = r.json()
+                except Exception as exc:
+                    print(f"[경고] 폴백 호출 실패: {exc}")
+                    break
+            else:
+                break
+
+        rows = payload.get("data") if isinstance(payload.get("data"), list) else []
+        if not rows:
+            break
+
+        for row in rows:
+            if isinstance(row, dict):
+                norm = normalize_api_row(row, today)
+                if norm:
+                    collected.append(norm)
+
+        total_count = int(payload.get("totalCount") or 0)
+        if total_count and page * per_page >= total_count:
+            break
+        if len(rows) < per_page:
+            break
+
+    return collected
+
+
+def is_expired(item: dict, today: str) -> bool:
+    end_date = str(item.get("end_date") or item.get("deadline") or "").strip()
+    if not end_date or end_date == "상시":
+        return False
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", end_date):
+        return end_date < today
+    return False
+
+
+def update_sitemap_lastmod(today: str) -> None:
+    if not os.path.exists(SITEMAP_PATH):
+        return
+    with open(SITEMAP_PATH, "r", encoding="utf-8") as f:
+        xml = f.read()
+    updated = re.sub(r"<lastmod>\d{4}-\d{2}-\d{2}</lastmod>", f"<lastmod>{today}</lastmod>", xml)
+    if updated != xml:
+        with open(SITEMAP_PATH, "w", encoding="utf-8") as f:
+            f.write(updated)
+
+
+def main() -> None:
+    today = today_kst()
+    now_label = now_kst_label()
+
+    existing_items, prev_updated = load_existing()
+    fetched_items = fetch_latest_from_api(today)
+
+    by_id: dict[str, dict] = {}
+    for item in existing_items:
+        key = str(item.get("id", "")).strip()
+        if key:
+            by_id[key] = item
+
+    existing_count = len(by_id)
+    fetched_count = len(fetched_items)
+    merged_new_count = 0
+
+    # 비정상 급락 가드: 기존 데이터가 20건 이상인데 새 응답이 0건이거나 10% 미만이면 병합 스킵
+    suspicious_drop = existing_count >= 20 and fetched_count < max(1, existing_count // 10)
+    if fetched_items and not suspicious_drop:
+        for item in fetched_items:
+            key = item["id"]
+            prev = by_id.get(key)
+            if prev:
+                # 기존 수동/보강 필드는 보존하면서 최신 API 값 반영
+                merged = dict(prev)
+                merged.update({k: v for k, v in item.items() if v not in ("", None)})
+                merged["updated_at"] = today
+                by_id[key] = merged
+            else:
+                by_id[key] = item
+                merged_new_count += 1
+    else:
+        print(f"[보호] API 응답={fetched_count}건, 기존={existing_count}건 -> 기존 데이터 유지")
+
+    if not by_id:
+        print("[중단] 저장할 데이터가 0건이라 기존 data/benefits.json을 덮어쓰지 않습니다.")
+        raise SystemExit(0)
+
+    merged_list = list(by_id.values())
+    for item in merged_list:
+        if is_expired(item, today):
+            item["status"] = "archived"
+        elif item.get("status") != "archived":
+            item["status"] = "active"
+
+    merged_list.sort(key=lambda x: str(x.get("updated_at", "")), reverse=True)
+
+    # 실제 변경이 없거나 API 실패 시 불필요한 타임스탬프 변경 억제 여부 판단
+    data_changed = (merged_list != existing_items)
+    effective_updated = now_label if (data_changed or fetched_count > 0) else (prev_updated or now_label)
 
     os.makedirs(os.path.dirname(DATA_PATH), exist_ok=True)
+    payload = {
+        "updated_at": effective_updated,
+        "count": len(merged_list),
+        "items": merged_list,
+    }
     with open(DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(merged_out, f, ensure_ascii=False, indent=2)
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    update_sitemap_lastmod(today)
+    print(f"[완료] 총 {len(merged_list)}건 (신규 {merged_new_count}건, 기준 {effective_updated} KST)")
 
 
 if __name__ == "__main__":
