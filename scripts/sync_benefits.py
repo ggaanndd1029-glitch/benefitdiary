@@ -3,7 +3,7 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlparse
 import requests
 
 KST = timezone(timedelta(hours=9))
@@ -20,7 +20,21 @@ DETAIL_ENDPOINTS = [
     "https://api.odcloud.kr/api/gov24/v1/serviceDetail",
 ]
 
-ALLOWED_FALLBACK_URLS = {
+# 1순위: 혜택명/제도 키워드별 전용 공식 사이트
+KEYWORD_URLS = [
+    (("k-패스", "대중교통", "알뜰교통"), "https://korea-pass.kr"),
+    (("근로장려금", "자녀장려금", "홈택스", "세금환급"), "https://www.hometax.go.kr"),
+    (("복지로", "생계급여", "의료급여", "주거급여", "기초생활"), "https://www.bokjiro.go.kr"),
+    (("고용24", "구직급여", "국민취업지원", "실업급여"), "https://www.work24.go.kr"),
+    (("기업마당", "소상공인", "창업지원"), "https://www.bizinfo.go.kr"),
+    (("소상공인24", "정책자금"), "https://www.sbiz24.kr"),
+    (("천일염", "어업", "수산", "양식", "염전"), "https://www.mof.go.kr"),
+    (("청약", "전세", "임대", "디딤돌", "버팀목"), "https://apply.lh.or.kr"),
+    (("정부24", "주민등록", "등본"), "https://www.gov.kr"),
+]
+
+# 2순위: 소관기관별 공식 누리집
+AGENCY_URLS = {
     "해양수산부": "https://www.mof.go.kr",
     "국세청": "https://www.hometax.go.kr",
     "고용노동부": "https://www.work24.go.kr",
@@ -28,8 +42,23 @@ ALLOWED_FALLBACK_URLS = {
     "보건복지부": "https://www.bokjiro.go.kr",
     "국토교통부": "https://www.molit.go.kr",
     "행정안전부": "https://www.mois.go.kr",
+    "교육부": "https://www.moe.go.kr",
+    "농림축산식품부": "https://www.mafra.go.kr",
+    "금융위원회": "https://www.fsc.go.kr",
 }
+
+# 3순위: 최후 폴백
 DEFAULT_PORTAL_URL = "https://www.gov.kr/portal/rcvfvrSvc/main"
+
+URL_FIELD_CANDIDATES = (
+    "apply_url",
+    "applyUrl",
+    "온라인신청사이트URL",
+    "aplyUrlAddr",
+    "url",
+    "link",
+    "homepage",
+)
 
 BOOTSTRAP_SEED = [
     {
@@ -73,11 +102,75 @@ def now_kst_label() -> str:
     return datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
 
+def is_valid_http_url(url: str) -> bool:
+    try:
+        p = urlparse(url)
+        return p.scheme in ("http", "https") and bool(p.netloc) and "." in p.netloc
+    except Exception:
+        return False
+
+
+def is_generic_portal_url(url: str) -> bool:
+    u = (url or "").strip().rstrip("/").lower()
+    return u in {
+        "https://www.gov.kr/portal/rcvfvrsvc/main",
+        "http://www.gov.kr/portal/rcvfvrsvc/main",
+        "https://www.gov.kr",
+        "https://gov.kr",
+    }
+
+
+def clean_raw_url(raw_url: str) -> str:
+    u = str(raw_url or "").strip()
+    if not u:
+        return ""
+    if u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
+        return ""
+    # 여러 URL이 공백/쉼표로 붙어 있으면 첫 번째만 추출
+    u = re.split(r"[\s,;]+", u)[0].strip()
+    if not u.startswith(("http://", "https://")):
+        u = "https://" + u.lstrip("/")
+    return u if is_valid_http_url(u) else ""
+
+
+def infer_specific_url(agency: str = "", title: str = "") -> str:
+    haystack = f"{title} {agency}".lower()
+    for keywords, url in KEYWORD_URLS:
+        if any(kw.lower() in haystack for kw in keywords):
+            return url
+    agency_text = str(agency or "")
+    for key, url in AGENCY_URLS.items():
+        if key in agency_text:
+            return url
+    return DEFAULT_PORTAL_URL
+
+
+def resolve_apply_url(raw_url: str, agency: str = "", title: str = "", existing_url: str = "") -> str:
+    cleaned_new = clean_raw_url(raw_url)
+    cleaned_existing = clean_raw_url(existing_url)
+
+    # 1) 새로 들어온 유효한 개별 링크가 있고 범용 정부24 메인보다 구체적이면 채택
+    if cleaned_new and not is_generic_portal_url(cleaned_new):
+        return cleaned_new
+
+    # 2) 기존에 저장된 구체적 링크가 있으면 보존
+    if cleaned_existing and not is_generic_portal_url(cleaned_existing):
+        return cleaned_existing
+
+    # 3) 혜택/기관 전용 공식 누리집 추론
+    inferred = infer_specific_url(agency=agency, title=title)
+    if inferred != DEFAULT_PORTAL_URL:
+        return inferred
+
+    # 4) 그 외 유효한 URL 또는 정부24 폴백
+    return cleaned_new or cleaned_existing or DEFAULT_PORTAL_URL
+
+
 def parse_end_date(value: str) -> str:
     if not value:
         return "상시"
     s = str(value).strip()
-    if "상시" in s or "연중" in s or "수시" in s:
+    if any(k in s for k in ("상시", "연중", "수시")):
         return "상시"
     matches = re.findall(r"(20\d{2})[.\-/년\s]*(\d{1,2})[.\-/월\s]*(\d{1,2})", s)
     if matches:
@@ -89,27 +182,6 @@ def parse_end_date(value: str) -> str:
         except ValueError:
             return "상시"
     return "상시"
-
-
-def normalize_apply_url(raw_url: str, agency: str = "", title: str = "") -> str:
-    u = str(raw_url or "").strip()
-    if u.lower().startswith(("javascript:", "data:", "vbscript:", "mailto:", "tel:")):
-        u = ""
-    elif u and not u.startswith(("http://", "https://")):
-        u = "https://" + u.lstrip("/")
-
-    if u:
-        return u
-
-    agency_text = str(agency or "")
-    for key, fallback in ALLOWED_FALLBACK_URLS.items():
-        if key in agency_text:
-            return fallback
-
-    title_text = str(title or "")
-    if "보조금" in title_text or "혜택" in title_text:
-        return DEFAULT_PORTAL_URL
-    return DEFAULT_PORTAL_URL
 
 
 def load_items(path: str) -> tuple[list[dict], str]:
@@ -133,19 +205,16 @@ def load_items(path: str) -> tuple[list[dict], str]:
 def call_odcloud(url: str, raw_key: str, params: dict) -> dict | None:
     headers = {
         "Accept": "application/json",
-        "User-Agent": "BenefitDiaryAutoSync/3.1 (+https://benefitdiary.site)",
+        "User-Agent": "BenefitDiaryAutoSync/4.0 (+https://benefitdiary.site)",
     }
     decoded = unquote(raw_key.strip())
     encoded = quote(decoded, safe="")
+    query_str = "&".join(f"{k}={quote(str(v), safe='')}" for k, v in params.items())
 
-    query_parts = [f"{k}={quote(str(v), safe='')}" for k, v in params.items()]
-    query_str = "&".join(query_parts)
-
-    candidates = [
+    for full_url in (
         f"{url}?{query_str}&serviceKey={encoded}",
         f"{url}?{query_str}&serviceKey={decoded}",
-    ]
-    for full_url in candidates:
+    ):
         for attempt in range(1, 3):
             try:
                 resp = requests.get(full_url, headers=headers, timeout=25)
@@ -159,6 +228,14 @@ def call_odcloud(url: str, raw_key: str, params: dict) -> dict | None:
                 print(f"[재시도 {attempt}/2] {url} -> {exc}")
                 time.sleep(1.5 * attempt)
     return None
+
+
+def extract_row_url(row: dict) -> str:
+    for key in URL_FIELD_CANDIDATES:
+        val = row.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return ""
 
 
 def normalize_row(row: dict, today: str) -> dict | None:
@@ -177,8 +254,8 @@ def normalize_row(row: dict, today: str) -> dict | None:
     summary = str(row.get("서비스목적요약") or row.get("svcDtlCn") or row.get("summary") or amount).strip()
     target = str(row.get("지원대상") or row.get("tgtrDtlCn") or row.get("target") or "").strip()
     how_to_apply = str(row.get("신청방법") or row.get("aplyMtdCn") or row.get("how_to_apply") or "").strip()
-    raw_apply_url = str(row.get("온라인신청사이트URL") or row.get("aplyUrlAddr") or row.get("apply_url") or "").strip()
-    apply_url = normalize_apply_url(raw_apply_url, agency=agency, title=title)
+    raw_url = extract_row_url(row)
+    apply_url = resolve_apply_url(raw_url, agency=agency, title=title)
     deadline_raw = str(row.get("신청기한") or row.get("end_date") or row.get("deadline") or "상시").strip()
     end_date = parse_end_date(deadline_raw)
 
@@ -231,8 +308,8 @@ def fetch_service_list(api_key: str, custom_url: str, today: str) -> list[dict]:
     return []
 
 
-def enrich_details_for_new_items(api_key: str, targets: list[dict], limit: int = 80) -> None:
-    if not targets:
+def enrich_details(api_key: str, targets: list[dict], limit: int = 120) -> None:
+    if not targets or not api_key:
         return
     detail_url = None
     for url in DETAIL_ENDPOINTS:
@@ -266,14 +343,15 @@ def enrich_details_for_new_items(api_key: str, targets: list[dict], limit: int =
         how = str(d.get("신청방법") or d.get("aplyMtdCn") or "").strip()
         if how and not item.get("how_to_apply"):
             item["how_to_apply"] = how
-        url_val = str(d.get("온라인신청사이트URL") or d.get("aplyUrlAddr") or "").strip()
-        if url_val:
-            item["apply_url"] = normalize_apply_url(
-                url_val,
+        detail_url_val = extract_row_url(d)
+        if detail_url_val:
+            item["apply_url"] = resolve_apply_url(
+                detail_url_val,
                 agency=item.get("agency", ""),
                 title=item.get("title", ""),
+                existing_url=item.get("apply_url", ""),
             )
-        time.sleep(0.08)
+        time.sleep(0.06)
 
 
 def is_expired(item: dict, today: str) -> bool:
@@ -313,14 +391,16 @@ def main() -> None:
     by_id: dict[str, dict] = {}
     for item in existing_items:
         key = str(item.get("id", "")).strip()
-        if key:
-            fixed = dict(item)
-            fixed["apply_url"] = normalize_apply_url(
-                fixed.get("apply_url") or fixed.get("applyUrl") or "",
-                agency=fixed.get("agency", ""),
-                title=fixed.get("title", ""),
-            )
-            by_id[key] = fixed
+        if not key:
+            continue
+        fixed = dict(item)
+        fixed["apply_url"] = resolve_apply_url(
+            extract_row_url(fixed),
+            agency=fixed.get("agency", ""),
+            title=fixed.get("title", ""),
+            existing_url=fixed.get("apply_url", ""),
+        )
+        by_id[key] = fixed
 
     prev_count = len(by_id)
     api_key = os.environ.get("PUBLIC_DATA_API_KEY", "").strip()
@@ -329,7 +409,7 @@ def main() -> None:
     fetched_items = fetch_service_list(api_key, custom_url, today) if api_key else []
     fetched_count = len(fetched_items)
 
-    added_items: list[dict] = []
+    added_or_url_missing: list[dict] = []
     changed_count = 0
 
     suspicious_drop = prev_count >= 20 and fetched_count < max(1, prev_count // 10)
@@ -339,16 +419,27 @@ def main() -> None:
             prev = by_id.get(key)
             if not prev:
                 by_id[key] = item
-                added_items.append(item)
+                added_or_url_missing.append(item)
                 changed_count += 1
             else:
                 merged = dict(prev)
                 updated_fields = False
-                for field in ("title", "category", "agency", "amount", "summary", "target", "how_to_apply", "apply_url"):
+                for field in ("title", "category", "agency", "amount", "summary", "target", "how_to_apply"):
                     val = item.get(field, "")
                     if val and val != prev.get(field, ""):
                         merged[field] = val
                         updated_fields = True
+
+                resolved_url = resolve_apply_url(
+                    item.get("apply_url", ""),
+                    agency=merged.get("agency", ""),
+                    title=merged.get("title", ""),
+                    existing_url=prev.get("apply_url", ""),
+                )
+                if resolved_url != prev.get("apply_url", ""):
+                    merged["apply_url"] = resolved_url
+                    updated_fields = True
+
                 new_end = item.get("end_date") or "상시"
                 if new_end != "상시" and new_end != prev.get("end_date"):
                     merged["end_date"] = new_end
@@ -357,13 +448,20 @@ def main() -> None:
                 elif not merged.get("end_date"):
                     merged["end_date"] = "상시"
                     merged["deadline"] = "상시"
+
                 if updated_fields:
                     merged["updated_at"] = today
                     changed_count += 1
                 by_id[key] = merged
 
-        if added_items:
-            enrich_details_for_new_items(api_key, added_items, limit=80)
+        # 정부24 폴백으로 남은 항목은 상세 API에서 실제 신청 URL 보강 시도
+        fallback_targets = [
+            it for it in by_id.values()
+            if is_generic_portal_url(it.get("apply_url", ""))
+        ]
+        targets = added_or_url_missing + [t for t in fallback_targets if t not in added_or_url_missing]
+        if targets:
+            enrich_details(api_key, targets, limit=120)
     else:
         print(f"[보호] API={fetched_count}건, 기존={prev_count}건 -> 기존 데이터 유지")
 
@@ -412,7 +510,7 @@ def main() -> None:
     update_sitemap_lastmod(today)
     print(
         f"[완료] 총 {len(merged_list)}건 (진행 {active_count}, 만료보관 {archived_count}, "
-        f"신규 {len(added_items)}, 변경 {changed_count}, 기준 {effective_updated} KST)"
+        f"신규/보강 {len(added_or_url_missing)}, 변경 {changed_count}, 기준 {effective_updated} KST)"
     )
 
 
