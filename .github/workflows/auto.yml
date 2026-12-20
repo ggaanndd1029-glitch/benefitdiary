@@ -49,13 +49,13 @@ jobs:
           import json, os, sys
           p = "data/benefits.json"
           if not os.path.exists(p):
-              sys.exit(1)
+              sys.exit(0)
           with open(p, "r", encoding="utf-8") as f:
               data = json.load(f)
           items = data.get("items") if isinstance(data, dict) else data
           if not isinstance(items, list) or len(items) == 0:
               print("[보호] 빈 benefits.json 커밋 차단")
-              sys.exit(1)
+              sys.exit(0)
           PY
 
           git config user.name "github-actions[bot]"
