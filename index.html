@@ -70,7 +70,7 @@
           "name": "전남·광주 지역 혜택은 어디서 볼 수 있나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "지역 필터에서 전남광주(전남광주통합특별시)를 선택하면 통합 권역 및 관할 시·군·구 관련 혜택을 모아볼 수 있습니다."
+            "text": "지역 필터에서 전남광주(전남광주통합특별시)를 선택하면 통합 권역 및 관할 시·군·구 관련 혜택과 전국 공통 혜택을 함께 모아볼 수 있습니다."
           }
         }
       ]
@@ -303,7 +303,7 @@
         </details>
         <details class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
           <summary class="font-bold text-slate-900 cursor-pointer">전남·광주 지역 혜택은 어디서 볼 수 있나요?</summary>
-          <p class="mt-2 leading-relaxed">지역 필터에서 전남광주(전남광주통합특별시)를 선택하면 통합 권역 및 관할 시·군·구 관련 혜택을 모아볼 수 있습니다.</p>
+          <p class="mt-2 leading-relaxed">지역 필터에서 전남광주(전남광주통합특별시)를 선택하면 통합 권역 및 관할 시·군·구 관련 혜택과 전국 공통 혜택을 함께 모아볼 수 있습니다.</p>
         </details>
       </div>
     </section>
@@ -451,6 +451,27 @@
           }
         }
         return '전국';
+      }
+
+      function inferAgeGroups(raw, text) {
+        if (Array.isArray(raw.ageGroups) && raw.ageGroups.length > 0) return raw.ageGroups;
+        var groups = [];
+        var t = String(text || '').toLowerCase();
+        if (/청년|대학생|취준|병사|군인|19~34|만\s*19세|만\s*34세|신혼|사회초년/.test(t)) groups.push('youth');
+        if (/중장년|중년|경력단절|재취업|직장인|근로자|소상공인|자영업|사업자|어업인|농업인|임산부|육아|양육|부모|가구/.test(t)) groups.push('adult');
+        if (/어르신|노인|고령|65세|만\s*65|기초연금|장기요양|경로|노후/.test(t)) groups.push('senior');
+        return groups.length > 0 ? groups : ['youth', 'adult', 'senior'];
+      }
+
+      function inferTags(raw, text) {
+        if (Array.isArray(raw.tags) && raw.tags.length > 0) return raw.tags;
+        var tags = [];
+        var t = String(text || '').toLowerCase();
+        if (/근로|직장|취업|구직|채용|훈련|내일배움|실업|면접|재직|청년월세|장려금|k-패스|대중교통/.test(t)) tags.push('worker');
+        if (/소상공인|자영업|사업자|점포|창업|융자|대출|경영|어업|천일염|수산|농업|중소기업|특례보증/.test(t)) tags.push('smallbiz');
+        if (/출산|양육|육아|임산부|영유아|아동|자녀|다자녀|신혼|부모|첫만남|보육|초등|학생/.test(t)) tags.push('family');
+        if (/저소득|기초생활|수급|차상위|취약|장애|한부모|에너지바우처|문화누리|긴급복지|생계|의료급여|주거급여/.test(t)) tags.push('lowincome');
+        return tags.length > 0 ? tags : ['worker', 'smallbiz', 'family', 'lowincome'];
       }
 
       function getTodayKST() {
@@ -947,6 +968,7 @@
         if (!isFinite(apiPop) || apiPop < 0) apiPop = 0;
 
         var region = detectRegion(Object.assign({}, raw, { title: title, agency: agency, target: detail.target }));
+        var combinedText = title + ' ' + summary + ' ' + detail.target + ' ' + agency + ' ' + String(raw.category || '');
 
         return {
           id: 'json-' + rawId,
@@ -966,8 +988,8 @@
           status: String(raw.status || 'active').toLowerCase(),
           urlType: String(raw.url_type || '').toLowerCase(),
           basePopularity: apiPop,
-          ageGroups: Array.isArray(raw.ageGroups) ? raw.ageGroups : ['youth', 'adult', 'senior'],
-          tags: Array.isArray(raw.tags) ? raw.tags : ['worker', 'smallbiz', 'family', 'lowincome'],
+          ageGroups: inferAgeGroups(raw, combinedText),
+          tags: inferTags(raw, combinedText),
           url: applyUrl
         };
       }
@@ -1067,7 +1089,16 @@
           if (state.category === '종료 아카이브') return st.expired;
           if (state.hideExpired && st.expired) return false;
           if (state.category !== '전체' && item.category !== state.category) return false;
-          if (state.estRegion !== 'all' && detectRegion(item) !== state.estRegion) return false;
+
+          if (state.estRegion !== 'all') {
+            var r = detectRegion(item);
+            if (state.estRegion === '전국') {
+              if (r !== '전국') return false;
+            } else {
+              if (r !== state.estRegion && r !== '전국') return false;
+            }
+          }
+
           if (state.estAge !== 'all' && item.ageGroups.indexOf(state.estAge) === -1) return false;
           if (state.estStatus !== 'all' && item.tags.indexOf(state.estStatus) === -1) return false;
           if (!q) return true;
@@ -1283,6 +1314,17 @@
         syncBodyScrollLock();
       }
 
+      function applyEstimateFilter() {
+        state.estRegion = document.getElementById('est-region').value;
+        state.estAge = document.getElementById('est-age').value;
+        state.estStatus = document.getElementById('est-status').value;
+        var count = getFiltered().length;
+        var bar = document.getElementById('est-result-bar');
+        bar.textContent = '선택하신 조건에 해당하는 공식 제도 ' + count + '건을 표시하고 있습니다.';
+        bar.classList.toggle('hidden', state.estRegion === 'all' && state.estAge === 'all' && state.estStatus === 'all');
+        renderGrid();
+      }
+
       function resetToHome(scrollTop) {
         state.category = '전체';
         state.search = '';
@@ -1493,15 +1535,10 @@
       document.getElementById('sort-select').onchange = function (e) { state.sort = e.target.value; renderGrid(); };
       document.getElementById('toggle-hide-expired').onchange = function (e) { state.hideExpired = e.target.checked; renderGrid(); };
 
-      document.getElementById('btn-apply-est').onclick = function () {
-        state.estRegion = document.getElementById('est-region').value;
-        state.estAge = document.getElementById('est-age').value;
-        state.estStatus = document.getElementById('est-status').value;
-        var bar = document.getElementById('est-result-bar');
-        bar.textContent = '선택하신 조건에 해당하는 공식 제도 ' + getFiltered().length + '건을 표시하고 있습니다.';
-        bar.classList.remove('hidden');
-        renderGrid();
-      };
+      document.getElementById('est-region').onchange = applyEstimateFilter;
+      document.getElementById('est-age').onchange = applyEstimateFilter;
+      document.getElementById('est-status').onchange = applyEstimateFilter;
+      document.getElementById('btn-apply-est').onclick = applyEstimateFilter;
       document.getElementById('btn-reset-est').onclick = function () {
         state.estRegion = 'all'; state.estAge = 'all'; state.estStatus = 'all';
         document.getElementById('est-region').value = 'all';
