@@ -1,9 +1,43 @@
 {
-  "updated_at": "2026-12-21 07:34",
+  "updated_at": "2026-12-22 07:30",
   "count": 2502,
   "active_count": 2387,
   "archived_count": 115,
   "items": [
+    {
+      "id": "306000000233",
+      "title": "중랑청년청 운영",
+      "category": "보육·교육",
+      "agency": "서울특별시 중랑구",
+      "amount": "ㅇ 청년 정책사업 연계를 위한 중랑청년청 공간 활용 증대 및 참여 욕구별 다양한 청년 활동 지원 프로그램 활성화\r\nㅇ 청년의 생활권 가까이, 청년과 지역사회를 연결하는 거점 역할 수행을 위하여 지역자원을 활용한 청년-지역 연결성 확대\r\nㅇ 지역내 다양한 커뮤니티 모임을 지원하고 공간을 제공하여 청년의 네트워킹 활동을 촉진하고 소통과 교류 증진",
+      "summary": "연계·맞춤·통합 센터",
+      "target": "○ 중랑구 청년",
+      "how_to_apply": "기타 온라인신청||방문신청",
+      "end_date": "상시",
+      "deadline": "상시",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
+      "updated_at": "2026-12-22",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
+      "url_type": "direct"
+    },
+    {
+      "id": "312000000125",
+      "title": "임신축하금 지원",
+      "category": "임신·출산",
+      "agency": "서울특별시 서대문구",
+      "amount": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
+      "summary": "출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
+      "target": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\r\n   - 소득, 재산 기준 없음\r\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
+      "how_to_apply": "방문신청||직접입력",
+      "end_date": "상시",
+      "deadline": "상시",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
+      "updated_at": "2026-12-22",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
+      "url_type": "direct"
+    },
     {
       "id": "306000000234",
       "title": "중랑양원미디어센터 미디어 교육 및 영화 상영",
@@ -16053,23 +16087,6 @@
       "url_type": "direct"
     },
     {
-      "id": "306000000233",
-      "title": "중랑청년청 운영",
-      "category": "보육·교육",
-      "agency": "서울특별시 중랑구",
-      "amount": "ㅇ 청년 정책사업 연계를 위한 중랑청년청 공간 활용 증대 및 참여   욕구별 다양한 청년 활동 지원 프로그램 활성화\r\nㅇ 청년의 생활권 가까이, 청년과 지역사회를 연결하는 거점 역할 수행을 위하여 지역자원을 활용한 청년-지역 연결성 확대\r\nㅇ 지역내 다양한 커뮤니티 모임을 지원하고 공간을 제공하여 청년의 네트워킹 활동을 촉진하고 소통과 교류 증진",
-      "summary": "연계·맞춤·통합 센터",
-      "target": "○ 중랑구 청년",
-      "how_to_apply": "기타 온라인신청||방문신청",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2153022&bnefType=all&svcId=306000000233",
-      "url_type": "direct"
-    },
-    {
       "id": "306000000239",
       "title": "출산축하용품 지원",
       "category": "임신·출산",
@@ -19025,23 +19042,6 @@
       "updated_at": "2026-12-20",
       "status": "active",
       "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=1006309&bnefType=all&svcId=312000000124",
-      "url_type": "direct"
-    },
-    {
-      "id": "312000000125",
-      "title": "임신축하금 지원",
-      "category": "임신·출산",
-      "agency": "서울특별시 서대문구",
-      "amount": "- 현금지원 : 단태아 30만원, 쌍둥이 60만원, 세쌍둥이 이상 90만원",
-      "summary": "출산예정일 1년 전부터 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주 임신부지원",
-      "target": "♥ 신청대상 : 출산예정일을 기준으로 1년 전부터 신청일 현재까지 계속하여 서대문구에 주민등록을 두고 실제 거주하고 있는 임산부\r\n   - 소득, 재산 기준 없음\r\n♥ 신청기간 : 출산예정일 전일까지(출산전이어야 함)",
-      "how_to_apply": "정부24온라인신청||방문신청||직접입력",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2108203&bnefType=all&svcId=312000000125",
       "url_type": "direct"
     },
     {
