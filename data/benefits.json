@@ -1,9 +1,26 @@
 {
-  "updated_at": "2026-12-23 07:30",
+  "updated_at": "2026-12-25 07:30",
   "count": 2503,
   "active_count": 2388,
   "archived_count": 115,
   "items": [
+    {
+      "id": "305000000286",
+      "title": "임산부 및 배우자 백일해 예방접종 지원",
+      "category": "보건·의료",
+      "agency": "서울특별시 동대문구",
+      "amount": "○ 임산부 및 배우자 백일해(Tdap) 무료 예방접종 지원\r\n - 임신부 : 매 임신 시 1회\r\n - 산모 및 배우자 : 최근 10년 이내 백일해(Tdap) 백신 접종력이 없는 경우 1회\r\n\r\n○ 접종기관\r\n - 관내 지정 위탁의료기관",
+      "summary": "임산부 및 배우자 백일해 예방접종 지원",
+      "target": "○ 동대문구민(주민등록상 주소지, 외국인의 경우 등록된 체류지 기준) 중\r\n - 임신 27~36주 임신부 또는 출산 후 2개월 이내 산모\r\n - 해당 임산부의 배우자(부부 모두 동대문구민인 경우에 한함)\r\n※ 외국인의 경우 부부 중 1명 이상이 대한민국 국적이어야 지원 가능",
+      "how_to_apply": "방문신청",
+      "end_date": "2027-12-31",
+      "deadline": "2027-12-31",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
+      "updated_at": "2026-12-25",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
+      "url_type": "direct"
+    },
     {
       "id": "304000000105",
       "title": "장애인가정 양육지원금 지급",
@@ -15591,23 +15608,6 @@
       "updated_at": "2026-12-20",
       "status": "active",
       "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168600&bnefType=all&svcId=305000000285",
-      "url_type": "direct"
-    },
-    {
-      "id": "305000000286",
-      "title": "임신부 백일해 예방접종 지원",
-      "category": "보건·의료",
-      "agency": "서울특별시 동대문구",
-      "amount": "접종일 현재 동대문구에 주민등록을 두고 있는\r\n임신 27주 이상 36주 이내의 임신부 및\r\n임신기간에 접종하지 않은 분만 2주 이내 산모에게 백일해 백신 접종",
-      "summary": "임신부 백일해 예방접종 지원",
-      "target": "접종일 현재 동대문구에 주민등록을 두고 있는\r\n임신 27주 이상 36주 이내의 임신부 및\r\n임신기간에 접종하지 않은 분만 2주 이내 산모",
-      "how_to_apply": "방문신청",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2168602&bnefType=all&svcId=305000000286",
       "url_type": "direct"
     },
     {
