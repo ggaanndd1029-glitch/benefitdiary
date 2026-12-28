@@ -1,9 +1,26 @@
 {
-  "updated_at": "2026-12-28 07:27",
+  "updated_at": "2026-12-29 07:30",
   "count": 2512,
   "active_count": 2394,
   "archived_count": 118,
   "items": [
+    {
+      "id": "368000000497",
+      "title": "대덕구 산모회복비지원",
+      "category": "임신·출산",
+      "agency": "대전광역시 대덕구",
+      "amount": "□ 사업대상: 대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모\r\n\r\n                      *신청일 기준, 대덕구에 주민등록을 두고 거주\r\n\r\n□ 사업내용: 산모 건강회복 지원금 1인당 50만원까지 지급\r\n\r\n                       산모의 산후조리 및 건강관리 목적으로 사용한 비용에 대하여 사후 정산 지급\r\n\r\n                       ※사용처: 산후조리원, 병의원, 약국, 산모신생아 건강관리 제공기관(본인부담금 90%)\r\n                           단, 출산 관련 의료비는 지원 제외\r\n\r\n□ 신청기한: 출산일로부터 6개월이내 \r\n\r\n□ 신청방법: 방문(대덕구보건소 건강정책과) 또는 온라인(정부24(혜택알리미)) 신청\r\n\r\n□ 지급방법: 신청 후 30일 이내 계좌입금(산모명의 통장)",
+      "summary": "대덕구에 출생신고를 한 출산 산모에게 1인당 50만원의 산모 건강회복 지원금 지급",
+      "target": "□ 지원대상\r\n\r\n - 대덕구에 출생신고(2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내\r\n\r\n - 신청일 기준, 대덕구에 주민등록을 두고 거주\r\n\r\n  ※ 외국인 산모의 경우, 등록외국인(F-6)으로서 배우자 국적이 대한민국인 자",
+      "how_to_apply": "정부24온라인신청||방문신청",
+      "end_date": "상시",
+      "deadline": "상시",
+      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
+      "updated_at": "2026-12-29",
+      "status": "active",
+      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
+      "url_type": "direct"
+    },
     {
       "id": "304000000108",
       "title": "첫돌(출산)축하금 지원",
@@ -35107,23 +35124,6 @@
       "updated_at": "2026-12-20",
       "status": "active",
       "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=809782&bnefType=all&svcId=368000000114",
-      "url_type": "direct"
-    },
-    {
-      "id": "368000000497",
-      "title": "대덕구 산모회복비지원",
-      "category": "임신·출산",
-      "agency": "대전광역시 대덕구",
-      "amount": "□ 사업대상: 대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모\r\n\r\n                      *신청일 기준, 대덕구에 주민등록을 두고 거주\r\n\r\n□ 사업내용: 산모 건강회복 지원금 1인당 50만원까지 지급\r\n\r\n                       산모의 산후조리 및 건강관리 목적으로 사용한 비용에 대하여 사후 정산 지급\r\n\r\n                       ※사용처: 산후조리원, 병의원, 약국, 산모신생아 건강관리 제공기관(본인부담금 90%)\r\n                           단, 출산 관련 의료비는 지원 제외\r\n\r\n□ 신청기한: 출산일로부터 6개월이내 \r\n\r\n□ 신청방법: 방문(대덕구보건소 건강정책과) 또는 온라인(정부24(혜택알리미)) 신청\r\n\r\n□ 지급방법: 신청 후 30일 이내 계좌입금(산모명의 통장)",
-      "summary": "대덕구에 출생신고를 한 출산 산모에게 1인당 50만원의 산모 건강회복 지원금 지급",
-      "target": "□ 지원대상\r\n\r\n - 대덕구에 출생신고 (2025.1.1. 출산부터)를 한 모든 출산 산모/ 출산일로부터 6개월 이내\r\n\r\n - 신청일 기준, 대덕구에 주민등록을 두고 거주\r\n\r\n  ※ 외국인 산모의 경우, 등록외국인(F-6)으로서 배우자 국적이 대한민국인 자",
-      "how_to_apply": "정부24온라인신청||방문신청",
-      "end_date": "상시",
-      "deadline": "상시",
-      "apply_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
-      "updated_at": "2026-12-20",
-      "status": "active",
-      "notice_url": "https://plus.gov.kr/portal/benefitV2/benefitTotalSrvcList/benefitSrvcDtl?svcSeq=2128823&bnefType=all&svcId=368000000497",
       "url_type": "direct"
     },
     {
